@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>International Potato Exchange</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">IPE</div><div><h1>International Potato Exchange</h1><p>Wall Street, but potatoes.</p></div></div>
+  <nav class="nav" aria-label="Terminal navigation">
+    <button class="nav-item active" data-target="top">Dashboard</button>
+    <button class="nav-item" data-target="book">Order Book</button>
+    <button class="nav-item" data-target="trades">Trades</button>
+    <button class="nav-item" disabled>Warehouses · planned</button>
+    <button class="nav-item" disabled>Shipments · planned</button>
+  </nav>
+  <section class="panel"><div class="panel-title-row"><h3>Breaking market note</h3><span class="pill red">DEMO</span></div><p class="panic-headline" id="marketHeadline"></p><p class="muted" id="marketNote"></p></section>
+  <section class="panel small-panel"><div class="panel-title-row"><h3>Demo sentiment</h3><span class="pill amber" id="sentimentLabel"></span></div><div class="meter-bar"><div class="meter-fill" id="fearGreedBar"></div></div><div class="meter-scale"><span>Fear</span><span>Neutral</span><span>Greed</span></div></section>
+</aside>
+<main class="main-content">
+  <header class="topbar" id="top"><div><p class="eyebrow">Commodity terminal</p><h2>Potato Street Dashboard</h2></div><div class="topbar-actions"><div class="market-status"><span class="status-dot"></span>Simulated market</div><button class="ghost-btn" id="toggleCrash"></button></div></header>
+  <section class="ticker-row" id="tickerRow" aria-label="Market tickers"></section>
+  <section class="hero-grid" aria-label="Market summary">
+    <article class="summary-card"><span class="label">Russet last price</span><strong id="lastPrice"></strong><span class="delta" id="lastDelta"></span></article>
+    <article class="summary-card"><span class="label">Russet volume traded</span><strong id="volumeTotal"></strong><span class="delta neutral">Demo session</span></article>
+    <article class="summary-card"><span class="label">VWAP</span><strong id="vwapValue"></strong><span class="delta neutral">Weighted avg</span></article>
+    <article class="summary-card"><span class="label">Open sell offers</span><strong id="openOffers"></strong><span class="delta neutral">Demo order book</span></article>
+  </section>
+  <section class="dashboard-grid">
+    <article class="panel chart-panel"><div class="panel-title-row"><div><p class="eyebrow">Price chart</p><h3>Russet market movement</h3></div><span class="chart-key"><i class="swatch"></i> Trade price</span></div><div class="chart-wrap"><svg id="priceChart" viewBox="0 0 720 280" role="img" aria-label="Russet potato price chart"></svg></div><div class="chart-footer" id="chartNarrative"></div></article>
+    <article class="panel terminal-panel"><div class="panel-title-row"><div><p class="eyebrow">Trade terminal</p><h3>Preview simulated order</h3></div><span class="pill green">Demo only</span></div>
+      <form class="trade-form" id="tradeForm">
+        <div class="segmented"><button type="button" class="seg-btn active" data-side="BUY" aria-pressed="true">Buy</button><button type="button" class="seg-btn" data-side="SELL" aria-pressed="false">Sell</button></div>
+        <label>Variety<select id="varietySelect"><option>Russet</option><option>Yukon Gold</option><option>Red Potato</option></select></label>
+        <label>Quantity (kg)<input id="quantityInput" type="number" min="1" max="1000000" step="1" required value="200"></label>
+        <label>Limit price (Rs./kg)<input id="priceInput" type="number" min="0.01" max="1000000" step="0.01" required value="32"></label>
+        <div class="estimate-box"><span>Estimated order value</span><strong id="estimatedValue"></strong></div>
+        <button type="submit" class="primary-btn">Preview order</button>
+        <p class="form-note" id="tradeMessage" aria-live="polite">This demo previews orders only. No database writes or real trades occur.</p>
+      </form>
+    </article>
+    <article class="panel table-panel" id="book"><div class="panel-title-row"><div><p class="eyebrow">Order book</p><h3>Best bids and asks</h3></div><span class="pill">Russet</span></div><div class="book-grid">
+      <div><h4 class="book-heading buy">Bids</h4><table><thead><tr><th>Qty</th><th>Price</th><th>Trader</th></tr></thead><tbody id="bidsBody"></tbody></table></div>
+      <div><h4 class="book-heading sell">Asks</h4><table><thead><tr><th>Qty</th><th>Price</th><th>Trader</th></tr></thead><tbody id="asksBody"></tbody></table></div>
+    </div></article>
+    <article class="panel trades-panel" id="trades"><div class="panel-title-row"><div><p class="eyebrow">Recent trades</p><h3>Executed trades</h3></div><span class="pill" id="volatilityLabel"></span></div><div class="table-scroll"><table><thead><tr><th>Time</th><th>Variety</th><th>Qty</th><th>Price</th><th>Value</th></tr></thead><tbody id="tradesBody"></tbody></table></div></article>
+  </section>
+</main></div>
+<script type="module" src="app.js"></script>
+</body></html>
