@@ -1,72 +1,14 @@
 import { demoScenario } from "../js/market-model.mjs";
-
-// The order book and sentiment are illustrative snapshots. Only the Day 1
-// executed-trade fixture drives Russet price, VWAP, volume and price history.
-const state = { crash: true, side: "BUY" };
-const books = {
-  calm: { bids: [[280,79,"Potato Hub"],[150,78,"Metro Foods"],[100,76,"FarmFresh"]],
-          asks: [[300,80,"Golden Acre"],[260,82,"Spud Bros"],[180,85,"Punjab Produce"]] },
-  crash: { bids: [[500,29,"Metro Foods"],[420,28,"Potato Hub"],[350,27,"FarmFresh"]],
-           asks: [[9500,30,"Bulk Supplier"],[800,32,"Golden Acre"],[400,34,"Spud Bros"]] }
-};
-const $ = id => document.getElementById(id);
-const money = n => "Rs. " + Number(n).toLocaleString("en-PK",{maximumFractionDigits:2});
-const kg = n => n.toLocaleString("en-PK")+" kg";
-const time = iso => iso.slice(11,16);
-function row(cells, className=""){
-  const tr=document.createElement("tr");tr.className=className;
-  for(const value of cells){const td=document.createElement("td");td.textContent=value;tr.append(td);}
-  return tr;
-}
-function renderChart(series){
-  const x=i=>series.length===1?360:48+i*652/(series.length-1);
-  const y=p=>20+(100-p/100)/80*222;
-  const grid=Array.from({length:5},(_,i)=>{
-    const p=100-i*20,yy=y(p*100);
-    return '<line x1="48" y1="'+yy+'" x2="700" y2="'+yy+'" stroke="rgba(255,255,255,.08)"/><text x="38" y="'+(yy+4)+'" fill="#98a6c8" font-size="11" text-anchor="end">'+p+'</text>';
-  }).join("");
-  const pts=series.map((s,i)=>x(i)+","+y(s.priceMinor)).join(" ");
-  const markers=series.map((s,i)=>'<circle cx="'+x(i)+'" cy="'+y(s.priceMinor)+'" r="5" fill="#66a7ff"/><text x="'+x(i)+'" y="'+(y(s.priceMinor)-12)+'" text-anchor="middle" font-size="11" fill="#eef2ff">'+s.priceMinor/100+'</text><text x="'+x(i)+'" y="268" text-anchor="middle" font-size="11" fill="#98a6c8">'+time(s.executedAt)+'</text>').join("");
-  const area=series.length>1?'<polygon points="'+x(0)+',242 '+pts+' '+x(series.length-1)+',242" fill="url(#areaFill)"/>':'';
-  $("priceChart").innerHTML='<defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#66a7ff" stop-opacity=".35"/><stop offset="100%" stop-color="#66a7ff" stop-opacity=".02"/></linearGradient></defs>'+grid+area+'<polyline points="'+pts+'" fill="none" stroke="#66a7ff" stroke-width="3" stroke-linecap="round"/>'+markers;
-}
-function render(){
-  const s=demoScenario(state.crash),book=books[state.crash?"crash":"calm"];
-  const delta=s.changePercent===null?"No previous trade":s.changePercent.toFixed(1)+"%";
-  const note=state.crash?"A 500 kg trade executed at Rs. 30/kg against a new 10,000 kg offer. The last traded price fell 62.5%.":"One trade executed at Rs. 80/kg. No previous trade in this demo session.";
-  $("lastPrice").textContent=money(s.lastPriceMinor/100)+"/kg";
-  $("lastDelta").textContent=delta;
-  $("lastDelta").className="delta "+(state.crash?"negative":"neutral");
-  $("volumeTotal").textContent=kg(s.volumeKg);
-  $("vwapValue").textContent=money(s.vwapMinor/100)+"/kg";
-  $("openOffers").textContent=kg(book.asks.reduce((sum,r)=>sum+r[0],0));
-  $("marketHeadline").textContent=state.crash?"The Great Spud Crash":"Quiet morning on Potato Street";
-  $("marketNote").textContent=note;$("chartNarrative").textContent=note;
-  $("sentimentLabel").textContent=state.crash?"Fear":"Neutral";
-  $("fearGreedBar").style.width=(state.crash?26:54)+"%";
-  $("volatilityLabel").textContent=state.crash?"Volatile":"Baseline";
-  $("toggleCrash").textContent=state.crash?"Reset market":"Simulate crash";
-  const ticks=[["RUSSET",money(s.lastPriceMinor/100)+"/kg",state.crash?"-62.5%":"—",state.crash?"negative-text":""],["YUKON",money(88)+"/kg","Fixture",""],["RED",money(72)+"/kg","Fixture",""],["RUSSET VOL",kg(s.volumeKg),"Demo",""]];
-  $("tickerRow").replaceChildren(...ticks.map(([label,value,change,cls])=>{
-    const el=document.createElement("article");el.className="ticker";
-    const a=document.createElement("div");a.className="ticker-title";a.textContent=label;
-    const b=document.createElement("div");b.className="ticker-main";const v=document.createElement("strong");v.textContent=value;const d=document.createElement("span");d.className=cls;d.textContent=change;b.append(v,d);el.append(a,b);return el;
-  }));
-  $("bidsBody").replaceChildren(...book.bids.map(r=>row([r[0].toLocaleString(),money(r[1]),r[2]],"buy-row")));
-  $("asksBody").replaceChildren(...book.asks.map(r=>row([r[0].toLocaleString(),money(r[1]),r[2]],"sell-row")));
-  $("tradesBody").replaceChildren(...s.series.map(r=>row([time(r.executedAt),"Russet",kg(r.quantityKg),money(r.priceMinor/100)+"/kg",money(r.quantityKg*r.priceMinor/100)])));
-  renderChart(s.series);
-}
-function estimate(){
-  const q=$("quantityInput"),p=$("priceInput");
-  if(!q.validity.valid||!p.validity.valid) return null;
-  const quantity=Number(q.value),priceMinor=Math.round(Number(p.value)*100),value=quantity*priceMinor;
-  return Number.isSafeInteger(value)?{quantity,priceMinor,value}:null;
-}
-function showEstimate(){const e=estimate();$("estimatedValue").textContent=e?money(e.value/100):"—";}
-$("quantityInput").addEventListener("input",showEstimate);$("priceInput").addEventListener("input",showEstimate);
-$("toggleCrash").addEventListener("click",()=>{state.crash=!state.crash;render();});
-document.querySelectorAll(".nav-item[data-target]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===b));$(b.dataset.target).scrollIntoView({block:"start"});}));
-document.querySelectorAll(".seg-btn").forEach(b=>b.addEventListener("click",()=>{state.side=b.dataset.side;document.querySelectorAll(".seg-btn").forEach(x=>{x.classList.toggle("active",x===b);x.setAttribute("aria-pressed",String(x===b));});}));
-$("tradeForm").addEventListener("submit",e=>{e.preventDefault();const order=estimate();if(!order)return;$("tradeMessage").textContent=state.side+" order preview: "+kg(order.quantity)+" of "+$("varietySelect").value+" at "+money(order.priceMinor/100)+"/kg. Estimated value "+money(order.value/100)+". No order was submitted.";});
-render();showEstimate();
+const $=id=>document.getElementById(id);
+const num=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const state={stage:0,side:'BUY',chart:'price'};
+const books=[{asks:[[300,80],[260,82],[180,85]],bids:[[280,79],[150,78],[100,76]]},{asks:[[10000,30],[300,80],[260,82],[180,85]],bids:[[280,29],[150,28],[100,27]]},{asks:[[9500,30],[300,80],[260,82],[180,85]],bids:[[280,29],[150,28],[100,27]]}];
+const notes=['The opening 200 kg trade sets the last price at Rs. 80/kg.','A 10,000 kg sell offer arrives at Rs. 30/kg. No new execution; last price is unchanged.','A buyer takes 500 kg at Rs. 30/kg. Last price falls 62.5%; 9,500 kg remains on the new offer.'];
+function bookRows(rows,type){const max=Math.max(...rows.map(r=>r[0]));return rows.map(([q,p])=>'<div class="book-row '+type+'" style="--depth:'+q/max*100+'%"><span>'+num(p,2)+'</span><span>'+num(q)+' kg</span></div>').join('');}
+function grid(labels){return labels.map(([label,y])=>'<path d="M48 '+y+'H650" stroke="#34382e"/><text x="660" y="'+(y+4)+'" fill="#a7ac9b" font-size="11">'+label+'</text>').join('');}
+function chart(s,b){const el=$('chart');const isDepth=state.chart==='depth';$('chartTitle').textContent=isDepth?'Displayed market depth':'Executed price';$('priceTab').setAttribute('aria-pressed',String(!isDepth));$('depthTab').setAttribute('aria-pressed',String(isDepth));$('chartLegend').textContent=isDepth?'● Bids / asks · cumulative kg':'● Executed trades · PKR/kg';el.setAttribute('aria-label',isDepth?'Cumulative displayed bid and ask quantities':'Executed prices and quantities over the demo session');let svg='<g font-family="monospace">';if(isDepth){const max=Math.max(b.asks.reduce((t,r)=>t+r[0],0),b.bids.reduce((t,r)=>t+r[0],0));const y=q=>260-q/max*210;svg+=grid([0,.25,.5,.75,1].map(f=>[num(max*f),y(max*f)]));for(const [rows,color,x0,dir] of [[b.bids,'#9bc99d',350,-1],[b.asks,'#f19a83',350,1]]){let sum=0,points=x0+',260';rows.forEach(([q],i)=>{const x=x0+dir*(i+1)*280/rows.length;points+=' '+x+','+y(sum);sum+=q;points+=' '+x+','+y(sum);});svg+='<polygon points="'+points+' '+(x0+dir*280)+',260" fill="'+color+'" fill-opacity=".12"/><polyline points="'+points+'" stroke="'+color+'" fill="none" stroke-width="2"/>';}svg+='<text x="110" y="290" fill="#9bc99d" font-size="12">BID LEVELS</text><text x="480" y="290" fill="#f19a83" font-size="12">ASK LEVELS</text>';$('chartCaption').textContent='Cumulative quantities by displayed book level, not traded volume. Prices remain in the order book.';}else{const x=i=>i===0?100:600,y=p=>235-p/10000*200;svg+=grid([0,25,50,75,100].map(p=>[p,y(p*100)]));svg+='<path d="M48 260H650" stroke="#555a49"/><text x="48" y="252" fill="#a7ac9b" font-size="10">VOLUME / KG</text>';if(s.series.length>1)svg+='<path d="M100 '+y(s.series[0].priceMinor)+'H600V'+y(s.series[1].priceMinor)+'" fill="none" stroke="#e0bc76" stroke-width="2.5" stroke-linejoin="round"/>';s.series.forEach((r,i)=>{const xx=x(i),yy=y(r.priceMinor),h=r.quantityKg/500*36;svg+='<circle cx="'+xx+'" cy="'+yy+'" r="5" fill="#e0bc76"/><text x="'+xx+'" y="'+(yy-13)+'" fill="#eee9da" text-anchor="middle" font-size="13">'+num(r.priceMinor/100,2)+'</text><rect x="'+(xx-13)+'" y="'+(300-h)+'" width="26" height="'+h+'" fill="#9b8c5e"/><text x="'+xx+'" y="319" fill="#a7ac9b" text-anchor="middle" font-size="11">'+r.executedAt.slice(11,16)+'</text>';});$('chartCaption').textContent=notes[state.stage]+' Only executed trades are plotted.';}el.innerHTML=svg+'</g>';}
+function render(){const s=demoScenario(state.stage===2),b=books[state.stage];$('lastPrice').textContent=num(s.lastPriceMinor/100,2);$('change').textContent=s.changePercent===null?'No prior execution':'−'+num(Math.abs(s.changePercent),1)+'%';$('change').className='change'+(s.changePercent<0?' negative':'');$('volume').textContent=num(s.volumeKg)+' kg';$('vwap').textContent='Rs. '+num(s.vwapMinor/100,2);$('turnover').textContent='Rs. '+num(s.turnoverMinor/100);$('spread').textContent='Rs. '+num(b.asks[0][1]-b.bids[0][1],2);$('midPrice').textContent=num(s.lastPriceMinor/100,2);$('wire').textContent=['Opening bell. No potatoes harmed.','Supply shock: 10,000 kg hits the sell book.','BREAKING / Russet last price falls 62.5%.'][state.stage];$('clock').textContent=['09:00 UTC','09:10 UTC','09:15 UTC'][state.stage];$('scenarioText').textContent=notes[state.stage];$('release').textContent=['Release 10,000 kg offer','Execute 500 kg sale','Scenario complete'][state.stage];$('release').disabled=state.stage===2;$('reset').disabled=state.stage===0;for(let i=0;i<3;i++)$('stage'+i).className=i===state.stage?'active':i<state.stage?'done':'';$('asks').innerHTML=bookRows([...b.asks].reverse(),'ask');$('bids').innerHTML=bookRows(b.bids,'bidrow');$('tradeCount').textContent=s.series.length+' EXECUTION'+(s.series.length===1?'':'S');$('trades').innerHTML=[...s.series].reverse().map(r=>'<tr><td>'+r.executedAt.slice(11,16)+'</td><td>'+r.id+'</td><td>'+num(r.priceMinor/100,2)+'</td><td>'+num(r.quantityKg)+' kg</td><td>'+num(r.quantityKg*r.priceMinor/100,2)+'</td></tr>').join('');chart(s,b);}
+function estimate(){const q=$('qty'),p=$('limit');if(!q.validity.valid||!p.validity.valid)return null;const value=Number(q.value)*Math.round(Number(p.value)*100);return Number.isSafeInteger(value)?value:null;}
+function updateEstimate(){const v=estimate();$('estimate').textContent=v===null?'—':'Rs. '+num(v/100,2);$('preview').disabled=v===null;$('notice').textContent='Preview only. No order submitted to MySQL.';}
+function side(s){state.side=s;$('buy').setAttribute('aria-pressed',String(s==='BUY'));$('sell').setAttribute('aria-pressed',String(s==='SELL'));updateEstimate();}
+$('release').onclick=()=>{if(state.stage<2){state.stage++;render();$('lastPrice').classList.remove('flash');void $('lastPrice').offsetWidth;$('lastPrice').classList.add('flash');}};$('reset').onclick=()=>{state.stage=0;render();};$('priceTab').onclick=()=>{state.chart='price';render();};$('depthTab').onclick=()=>{state.chart='depth';render();};$('buy').onclick=()=>side('BUY');$('sell').onclick=()=>side('SELL');$('qty').oninput=updateEstimate;$('limit').oninput=updateEstimate;$('ticket').onsubmit=e=>{e.preventDefault();const v=estimate();if(v!==null)$('notice').textContent=state.side+' '+num(Number($('qty').value))+' kg at Rs. '+num(Number($('limit').value),2)+'/kg · Rs. '+num(v/100,2)+'. No order submitted.';};render();updateEstimate();

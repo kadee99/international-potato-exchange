@@ -1,48 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>International Potato Exchange</title><link rel="stylesheet" href="styles.css"></head>
-<body>
-<div class="shell">
-<aside class="sidebar">
-  <div class="brand"><div class="brand-mark">IPE</div><div><h1>International Potato Exchange</h1><p>Wall Street, but potatoes.</p></div></div>
-  <nav class="nav" aria-label="Terminal navigation">
-    <button class="nav-item active" data-target="top">Dashboard</button>
-    <button class="nav-item" data-target="book">Order Book</button>
-    <button class="nav-item" data-target="trades">Trades</button>
-    <button class="nav-item" disabled>Warehouses · planned</button>
-    <button class="nav-item" disabled>Shipments · planned</button>
-  </nav>
-  <section class="panel"><div class="panel-title-row"><h3>Breaking market note</h3><span class="pill red">DEMO</span></div><p class="panic-headline" id="marketHeadline"></p><p class="muted" id="marketNote"></p></section>
-  <section class="panel small-panel"><div class="panel-title-row"><h3>Demo sentiment</h3><span class="pill amber" id="sentimentLabel"></span></div><div class="meter-bar"><div class="meter-fill" id="fearGreedBar"></div></div><div class="meter-scale"><span>Fear</span><span>Neutral</span><span>Greed</span></div></section>
-</aside>
-<main class="main-content">
-  <header class="topbar" id="top"><div><p class="eyebrow">Commodity terminal</p><h2>Potato Street Dashboard</h2></div><div class="topbar-actions"><div class="market-status"><span class="status-dot"></span>Simulated market</div><button class="ghost-btn" id="toggleCrash"></button></div></header>
-  <section class="ticker-row" id="tickerRow" aria-label="Market tickers"></section>
-  <section class="hero-grid" aria-label="Market summary">
-    <article class="summary-card"><span class="label">Russet last price</span><strong id="lastPrice"></strong><span class="delta" id="lastDelta"></span></article>
-    <article class="summary-card"><span class="label">Russet volume traded</span><strong id="volumeTotal"></strong><span class="delta neutral">Demo session</span></article>
-    <article class="summary-card"><span class="label">VWAP</span><strong id="vwapValue"></strong><span class="delta neutral">Weighted avg</span></article>
-    <article class="summary-card"><span class="label">Open sell offers</span><strong id="openOffers"></strong><span class="delta neutral">Demo order book</span></article>
-  </section>
-  <section class="dashboard-grid">
-    <article class="panel chart-panel"><div class="panel-title-row"><div><p class="eyebrow">Price chart</p><h3>Russet market movement</h3></div><span class="chart-key"><i class="swatch"></i> Trade price</span></div><div class="chart-wrap"><svg id="priceChart" viewBox="0 0 720 280" role="img" aria-label="Russet potato price chart"></svg></div><div class="chart-footer" id="chartNarrative"></div></article>
-    <article class="panel terminal-panel"><div class="panel-title-row"><div><p class="eyebrow">Trade terminal</p><h3>Preview simulated order</h3></div><span class="pill green">Demo only</span></div>
-      <form class="trade-form" id="tradeForm">
-        <div class="segmented"><button type="button" class="seg-btn active" data-side="BUY" aria-pressed="true">Buy</button><button type="button" class="seg-btn" data-side="SELL" aria-pressed="false">Sell</button></div>
-        <label>Variety<select id="varietySelect"><option>Russet</option><option>Yukon Gold</option><option>Red Potato</option></select></label>
-        <label>Quantity (kg)<input id="quantityInput" type="number" min="1" max="1000000" step="1" required value="200"></label>
-        <label>Limit price (Rs./kg)<input id="priceInput" type="number" min="0.01" max="1000000" step="0.01" required value="32"></label>
-        <div class="estimate-box"><span>Estimated order value</span><strong id="estimatedValue"></strong></div>
-        <button type="submit" class="primary-btn">Preview order</button>
-        <p class="form-note" id="tradeMessage" aria-live="polite">This demo previews orders only. No database writes or real trades occur.</p>
-      </form>
-    </article>
-    <article class="panel table-panel" id="book"><div class="panel-title-row"><div><p class="eyebrow">Order book</p><h3>Best bids and asks</h3></div><span class="pill">Russet</span></div><div class="book-grid">
-      <div><h4 class="book-heading buy">Bids</h4><table><thead><tr><th>Qty</th><th>Price</th><th>Trader</th></tr></thead><tbody id="bidsBody"></tbody></table></div>
-      <div><h4 class="book-heading sell">Asks</h4><table><thead><tr><th>Qty</th><th>Price</th><th>Trader</th></tr></thead><tbody id="asksBody"></tbody></table></div>
-    </div></article>
-    <article class="panel trades-panel" id="trades"><div class="panel-title-row"><div><p class="eyebrow">Recent trades</p><h3>Executed trades</h3></div><span class="pill" id="volatilityLabel"></span></div><div class="table-scroll"><table><thead><tr><th>Time</th><th>Variety</th><th>Qty</th><th>Price</th><th>Value</th></tr></thead><tbody id="tradesBody"></tbody></table></div></article>
-  </section>
-</main></div>
-<script type="module" src="app.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Potato Street — IPE trading desk</title><link rel="stylesheet" href="styles.css"></head>
+<body><div class="frame">
+<header class="mast"><a class="brand" href="#desk" aria-label="Potato Street trading desk"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12C14 2 29 4 39 12S46 32 35 40 9 44 5 28 3 19 8 12Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m11 31 10-12 7 6 10-13M30 12h8v8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="13" r="1.5" fill="currentColor"/><circle cx="30" cy="34" r="1.5" fill="currentColor"/></svg><span>POTATO STREET<span class="brand-sub">INTERNATIONAL POTATO EXCHANGE</span></span></a><nav aria-label="Desk navigation"><a href="#desk">Trading desk</a><a href="#book">Order book</a><a href="#tape">Trade tape</a></nav><div class="session"><i></i> SIMULATION / 01 <span>PKR · KG</span></div></header>
+<div class="headline"><span>IPE / MARKET WIRE</span><strong id="wire">Opening bell. No potatoes harmed.</strong><span id="clock">09:00 UTC</span></div>
+<div class="workspace" id="desk">
+<aside class="rail"><div class="rail-head"><span class="kicker">01 / INSTRUMENT</span><h2>Spot market</h2></div><div class="instrument"><svg viewBox="0 0 100 78" aria-hidden="true"><path d="M10 27Q5 9 31 8T70 13Q91 13 94 37T76 64Q62 78 36 67T9 48Z" fill="#b18b50" stroke="#dfbd79" stroke-width="1.5"/><g fill="none" stroke="#695337" stroke-width="1.5"><path d="m20 25 5 3m38-8 4 4M43 43l4 3m30-2 5-2M27 55l4-3m28 8 5-3M43 16l2 3"/><path d="M13 39q26 27 63 19M26 14q38 1 58 19" opacity=".6"/></g></svg><div><b>RUS / PKR</b><small>Russet · physical spot</small></div></div><dl class="facts"><dt>Unit</dt><dd>1 kg</dd><dt>Currency</dt><dd>PKR</dd><dt>Settlement</dt><dd>Simulated</dd><dt>Session</dt><dd>16 Dec 2026</dd></dl><section class="scenario"><span class="kicker">02 / MARKET EVENT</span><h2>The Great<br> Spud Crash.</h2><p id="scenarioText"></p><ol><li id="stage0">Opening trade</li><li id="stage1">Supply shock</li><li id="stage2">Executed sale</li></ol><button id="release" class="gold"></button><button id="reset" class="quiet">Reset scenario</button></section><p class="rail-foot">A serious market.<br>A deeply unserious commodity.</p></aside>
+<main class="market"><section class="quote"><div><span class="kicker">RUSSET / PKR</span><div class="quote-line"><strong id="lastPrice">—</strong><span class="unit">PKR/kg</span></div><div id="change" class="change">—</div></div><div class="metrics"><div><span>SESSION VOLUME</span><b id="volume">—</b></div><div><span>VWAP / KG</span><b id="vwap">—</b></div><div><span>TURNOVER</span><b id="turnover">—</b></div><div><span>BID / ASK SPREAD</span><b id="spread">—</b></div></div></section>
+<section class="chart-panel"><div class="section-head"><div><span class="kicker">03 / MARKET STRUCTURE</span><h2 id="chartTitle">Executed price</h2></div><div class="tabs"><button id="priceTab" aria-pressed="true">Price</button><button id="depthTab" aria-pressed="false">Depth</button></div></div><div class="chart-meta"><span id="chartLegend">● Executed trades · PKR/kg</span><span>DEMO SESSION / UTC</span></div><svg id="chart" viewBox="0 0 700 330" role="img" aria-label="Executed price and volume chart"></svg><div class="chart-caption" id="chartCaption"></div></section>
+<section id="tape" class="tape"><div class="section-head"><div><span class="kicker">04 / EXECUTIONS</span><h2>Trade tape</h2></div><span class="mono" id="tradeCount"></span></div><div class="scroll"><table><thead><tr><th>TIME / UTC</th><th>TRADE ID</th><th>PRICE / KG</th><th>QUANTITY</th><th>VALUE / PKR</th></tr></thead><tbody id="trades"></tbody></table></div></section></main>
+<aside class="right"><section id="book" class="book"><div class="section-head"><div><span class="kicker">05 / LIQUIDITY</span><h2>Order book</h2></div><span class="mono">RUS</span></div><div class="book-label"><span>ASK / SELL</span><span>DISPLAYED QTY</span></div><div id="asks"></div><div class="mid"><span>Last execution</span><b id="midPrice"></b></div><div class="book-label bid"><span>BID / BUY</span><span>DISPLAYED QTY</span></div><div id="bids"></div><p class="hint">Illustrative resting orders · not database records.</p></section>
+<section class="ticket"><div class="section-head"><div><span class="kicker">06 / ORDER TICKET</span><h2>Limit order</h2></div></div><form id="ticket"><div class="sides"><button type="button" id="buy" aria-pressed="true">BUY</button><button type="button" id="sell" aria-pressed="false">SELL</button></div><label for="qty">Quantity <span>kg</span></label><input id="qty" type="number" min="1" max="1000000" step="1" required value="200"><label for="limit">Limit price <span>PKR/kg</span></label><input id="limit" type="number" min="0.01" max="1000000" step="0.01" required value="80"><div class="estimate"><span>NOTIONAL</span><b id="estimate"></b></div><button id="preview" class="gold" type="submit">Preview limit order</button><p id="notice" aria-live="polite">Preview only. No order submitted to MySQL.</p></form></section></aside>
+</div><footer><span>IPE / STUDENT COMMODITY EXCHANGE</span><span>SIMULATED FUNDS · SYNTHETIC MARKET DATA · NO REAL TRADES</span></footer></div><script type="module" src="app.js"></script></body></html>
