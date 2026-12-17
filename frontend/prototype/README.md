@@ -8,3 +8,6 @@ Browser regression: install Python Playwright and Chromium, then run `python fro
 
 ## Candlestick context
 The default chart aggregates explicitly synthetic pre-session executions into five-minute OHLC bars and then adds the unchanged session executions. No invented bars fill missing intervals; the history does not affect session totals or SQL. Hover or focus a candle to inspect its values; Price and Depth retain the earlier views. Run `node frontend/tests/history.test.mjs` for the aggregation checks.
+
+## Exchange experiences
+Opening bell is an optional replay; the market wire shows only events reached by the current scenario. Latest execution certificate displays the current synthetic execution from the existing market model and is explicitly marked NOT SETTLED. All dialogs support keyboard dismissal and focus restoration. No database writes or additional market state are created.
