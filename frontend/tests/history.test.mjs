@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { buildCandles, historicalCandles, candleMarkup } from '../prototype/history.mjs';
+const sample=[{executedAt:'2026-12-16T08:00:00Z',priceMinor:7500,quantityKg:2},{executedAt:'2026-12-16T08:01:00Z',priceMinor:8000,quantityKg:4},{executedAt:'2026-12-16T08:03:00Z',priceMinor:7400,quantityKg:3}];
+assert.deepEqual(buildCandles(sample,5),[{time:'2026-12-16T08:00:00.000Z',open:7500,high:8000,low:7400,close:7400,volume:9}]);
+assert.deepEqual(buildCandles([...sample].reverse(),5),buildCandles(sample,5));
+assert.throws(()=>buildCandles([{...sample[0],quantityKg:0}],5));
+assert.throws(()=>buildCandles(sample,0));
+const open={executedAt:'2026-12-16T09:00:00Z',priceMinor:8000,quantityKg:200};
+const crash={executedAt:'2026-12-16T09:15:00Z',priceMinor:3000,quantityKg:500};
+const a=historicalCandles([open]);const b=historicalCandles([open,crash]);
+assert.equal(a.length,13);assert.equal(a.at(-1).close,8000);assert.equal(b.length,14);assert.equal(b.at(-1).close,3000);assert.equal(b.at(-1).volume,500);assert.equal(b.at(-1).open,3000);
+assert.ok(candleMarkup(b,13).includes('data-candle="13"'));assert.ok(candleMarkup(b,13).includes('08:00'));assert.ok(candleMarkup([],0).includes('No executions'));
+console.log('PASS: 13 history and candle checks');

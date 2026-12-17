@@ -5,3 +5,6 @@ From the repository root run `python -m http.server 8000 --directory frontend`, 
 The three-step scenario begins with a 200 kg trade at PKR 80, adds a 10,000 kg offer at PKR 30 without changing the last executed price, and then executes 500 kg at PKR 30. Reset restores the fixture. The price trace and volume use the existing Day 1 market model. The depth view uses illustrative order-book levels; the order ticket calculates notional and previews orders only. No API, database writes, real funds, or actual order matching occur in this frontend.
 
 Browser regression: install Python Playwright and Chromium, then run `python frontend/tests/terminal_browser.py`. Default mode inlines the actual source files for offline Chromium execution; set `IPE_URL` to a served prototype URL to test normal module loading. Set `IPE_SCREENSHOTS` to a directory to save desktop, crash and mobile captures. Set `CHROMIUM_PATH` if needed.
+
+## Candlestick context
+The default chart aggregates explicitly synthetic pre-session executions into five-minute OHLC bars and then adds the unchanged session executions. No invented bars fill missing intervals; the history does not affect session totals or SQL. Hover or focus a candle to inspect its values; Price and Depth retain the earlier views. Run `node frontend/tests/history.test.mjs` for the aggregation checks.

@@ -7,6 +7,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1440,'height':1000},device_scale_factor=1)
     errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
     def load():
         if os.environ.get('IPE_URL'):
             page.goto(url)
@@ -16,6 +17,9 @@ with sync_playwright() as p:
             js=(root/'prototype/app.js').read_text() if (root/'prototype/app.js').exists() else ''
             model=(root/'js/market-model.mjs').read_text().replace('export function','function')
             js=js.replace('import { demoScenario } from "../js/market-model.mjs";','')
+            history=(root/'prototype/history.mjs').read_text().replace('export function','function')
+            js=js.replace('import { historicalCandles, candleMarkup, inspectCandle } from "./history.mjs";','')
+            model=model+'\n'+history
             html=html.replace('<link rel="stylesheet" href="styles.css">','<style>'+css+'</style>').replace('<script type="module" src="app.js"></script>','<script type="module">'+model+'\n'+js+'</script>')
             page.set_content(html,wait_until='load')
     load()
@@ -30,6 +34,11 @@ with sync_playwright() as p:
     assert '700' in page.locator('#volume').inner_text()
     assert '44.29' in page.locator('#vwap').inner_text()
     assert '9,500' in page.locator('#asks').inner_text()
+    assert page.locator('[data-candle]').count()==14
+    assert 'C 30.00' in page.locator('#candleInfo').inner_text()
+    page.locator('[data-candle="0"]').focus()
+    assert 'O 72.00' in page.locator('#candleInfo').inner_text()
+    page.locator('#priceTab').click()
     markers=page.locator('#chart circle').evaluate_all('(nodes)=>nodes.map(n=>Number(n.getAttribute("cy")))')
     assert len(markers)==2 and all(35<=y<=235 for y in markers), 'price markers outside plot'
     assert markers[0]<markers[1], 'declining price must move downward' 
