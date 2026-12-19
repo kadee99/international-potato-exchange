@@ -1,29 +1,14 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
-url=os.environ.get('IPE_URL','https://ipe.test/prototype/')
-root=Path(__file__).resolve().parents[1]
+from browser_fixture import load as load_page
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1440,'height':1000},device_scale_factor=1)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     def load():
-        if os.environ.get('IPE_URL'):
-            page.goto(url)
-        else:
-            html=(root/'prototype/index.html').read_text()
-            css=(root/'prototype/styles.css').read_text() if (root/'prototype/styles.css').exists() else ''
-            js=(root/'prototype/app.js').read_text() if (root/'prototype/app.js').exists() else ''
-            model=(root/'js/market-model.mjs').read_text().replace('export function','function')
-            js=js.replace('import { demoScenario } from "../js/market-model.mjs";','')
-            history=(root/'prototype/history.mjs').read_text().replace('export function','function')
-            js=js.replace('import { historicalCandles, candleMarkup, inspectCandle } from "./history.mjs";','')
-            experience=(root/'prototype/experience.mjs').read_text().replace('export function','function')
-            js=js.replace('import { installExperience } from "./experience.mjs";','')
-            model=model+'\n'+history+'\n'+experience
-            html=html.replace('<link rel="stylesheet" href="styles.css">','<style>'+css+'</style>').replace('<script type="module" src="app.js"></script>','<script type="module">'+model+'\n'+js+'</script>')
-            page.set_content(html,wait_until='load')
+        load_page(page)
     load()
     page.locator('#lastPrice').wait_for()
     assert page.locator('#lastPrice').inner_text()=='80.00', 'baseline must be 80.00'
@@ -60,6 +45,19 @@ with sync_playwright() as p:
     markers=page.locator('#chart circle').evaluate_all('(nodes)=>nodes.map(n=>Number(n.getAttribute("cy")))')
     assert len(markers)==2 and all(35<=y<=235 for y in markers), 'price markers outside plot'
     assert markers[0]<markers[1], 'declining price must move downward' 
+    # An ask price fills a BUY limit; a bid price fills a SELL limit.
+    page.locator('[data-book-side="BUY"][data-book-price="30"]').click()
+    assert page.locator('#buy').get_attribute('aria-pressed')=='true'
+    assert page.locator('#limit').input_value()=='30'
+    assert page.locator('#limit').evaluate("el=>el===document.activeElement")
+    assert 'no order submitted' in page.locator('#notice').inner_text().lower()
+    assert page.locator('[data-book-side="SELL"][data-book-price="29"]').evaluate("el=>parseFloat(el.style.getPropertyValue('--depth'))") < 3
+    page.locator('[data-book-side="SELL"][data-book-price="29"]').focus()
+    page.keyboard.press('Enter')
+    assert page.locator('#sell').get_attribute('aria-pressed')=='true'
+    assert page.locator('#limit').input_value()=='29'
+    assert page.locator('#lastPrice').inner_text()=='30.00'
+    assert page.locator('#tradeCount').inner_text()=='2 EXECUTIONS'
     page.locator('#sell').click()
     page.locator('#qty').fill('250')
     page.locator('#limit').fill('31.25')
@@ -71,6 +69,8 @@ with sync_playwright() as p:
     page.locator('#qty').fill('200')
     page.locator('#depthTab').click()
     assert page.locator('#chartTitle').inner_text()=='Displayed market depth'
+    assert page.locator('#chart [data-depth-side]').count()==2
+    assert 'PRICE / PKR PER KG' in page.locator('#chart').text_content()
     page.locator('#priceTab').click()
     assert page.locator('#chartTitle').inner_text()=='Executed price'
     page.locator('#reset').click()
@@ -83,7 +83,8 @@ with sync_playwright() as p:
     assert not errors,errors
     out=os.environ.get('IPE_SCREENSHOTS')
     if out:
-        page.locator('#buy').click();page.locator('#limit').fill('80')
+        Path(out).mkdir(parents=True,exist_ok=True)
+        page.locator('#buy').click();page.locator('#limit').fill('80');page.locator('#candleTab').click()
         page.screenshot(path=str(Path(out)/'ipe-terminal-desktop.png'),full_page=True,animations='disabled')
         page.locator('#release').click(); page.locator('#release').click()
         page.screenshot(path=str(Path(out)/'ipe-terminal-crash.png'),full_page=True,animations='disabled')

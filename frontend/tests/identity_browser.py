@@ -1,27 +1,13 @@
 """Regression checks for the PotatoStreet identity and existing market behavior.
-Set IPE_URL to exercise a served application; otherwise bundle the local source
-in memory for Chromium environments that prohibit localhost navigation.
+Set IPE_URL to exercise a served application; otherwise route the actual
+repository files through Playwright at a private test origin.
 """
 from pathlib import Path
 import os
 from playwright.sync_api import sync_playwright
+from browser_fixture import load
 
-root = Path(__file__).resolve().parents[1]
 out = os.environ.get('IPE_SCREENSHOTS')
-url = os.environ.get('IPE_URL')
-
-def load(page):
-    if url:
-        page.goto(url, wait_until='load')
-    else:
-        html = (root/'prototype/index.html').read_text()
-        css = (root/'prototype/styles.css').read_text()
-        model = (root/'js/market-model.mjs').read_text().replace('export function', 'function')
-        js = (root/'prototype/app.js').read_text().replace('import { demoScenario } from "../js/market-model.mjs";', '')
-        html = html.replace('<link rel="stylesheet" href="styles.css">', '<style>'+css+'</style>')
-        html = html.replace('<script type="module" src="app.js"></script>', '<script type="module">'+model+'\n'+js+'</script>')
-        page.set_content(html, wait_until='load')
-    page.wait_for_function("document.getElementById('lastPrice').textContent === '80.00'")
 
 def capture(page, name):
     if out:
@@ -48,6 +34,7 @@ with sync_playwright() as p:
     assert '9,500' in page.locator('#asks').inner_text()
     assert '44.29' in page.locator('#vwap').inner_text()
     assert '31,000' in page.locator('#turnover').inner_text()
+    page.locator('#priceTab').click()
     markers = page.locator('#chart circle').evaluate_all('(nodes)=>nodes.map(n=>Number(n.getAttribute("cy")))')
     assert len(markers) == 2 and all(35 <= y <= 235 for y in markers) and markers[0] < markers[1]
     assert page.locator('.headline').evaluate('(el)=>getComputedStyle(el).backgroundColor') == 'rgb(181, 52, 40)'
