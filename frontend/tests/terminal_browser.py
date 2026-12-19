@@ -11,36 +11,36 @@ with sync_playwright() as p:
         load_page(page)
     load()
     page.locator('#lastPrice').wait_for()
-    assert page.locator('#lastPrice').inner_text()=='80.00', 'baseline must be 80.00'
+    assert page.locator('#lastPrice').inner_text()=='$80.00', 'baseline must be $80.00'
     page.locator('#bellOpen').click()
     assert 'Opening bell' in page.locator('#ipeDialog').inner_text()
     page.keyboard.press('Escape')
     assert not page.locator('#ipeDialog').is_visible()
     page.locator('#release').click()
-    assert page.locator('#lastPrice').inner_text()=='80.00', 'an offer alone must not change last price'
+    assert page.locator('#lastPrice').inner_text()=='$80.00', 'an offer alone must not change last price'
     assert '10,000' in page.locator('#asks').inner_text()
     page.locator('#wireOpen').click()
     assert '10,000 kg' in page.locator('#ipeDialog').inner_text()
     assert '62.5%' not in page.locator('#ipeDialog').inner_text()
     page.keyboard.press('Escape')
     page.locator('#release').click()
-    assert page.locator('#lastPrice').inner_text()=='30.00'
+    assert page.locator('#lastPrice').inner_text()=='$30.00'
     assert page.locator('#change').inner_text()=='−62.5%'
     assert '700' in page.locator('#volume').inner_text()
-    assert '44.29' in page.locator('#vwap').inner_text()
+    assert '$44.29' in page.locator('#vwap').inner_text()
     assert '9,500' in page.locator('#asks').inner_text()
     page.locator('#wireOpen').click()
     assert page.locator('#ipeDialog .wire-item').count()==3
     assert '62.5%' in page.locator('#ipeDialog').inner_text()
     page.keyboard.press('Escape')
     page.locator('#certificateOpen').click()
-    assert '15,000.00' in page.locator('#ipeDialog').inner_text()
+    assert '$15,000.00' in page.locator('#ipeDialog').inner_text()
     assert 'NOT SETTLED' in page.locator('#ipeDialog').inner_text()
     page.keyboard.press('Escape')
     assert page.locator('[data-candle]').count()==14
-    assert 'C 30.00' in page.locator('#candleInfo').inner_text()
+    assert 'C $30.00' in page.locator('#candleInfo').inner_text()
     page.locator('[data-candle="0"]').focus()
-    assert 'O 72.00' in page.locator('#candleInfo').inner_text()
+    assert 'O $72.00' in page.locator('#candleInfo').inner_text()
     page.locator('#priceTab').click()
     markers=page.locator('#chart circle').evaluate_all('(nodes)=>nodes.map(n=>Number(n.getAttribute("cy")))')
     assert len(markers)==2 and all(35<=y<=235 for y in markers), 'price markers outside plot'
@@ -56,12 +56,12 @@ with sync_playwright() as p:
     page.keyboard.press('Enter')
     assert page.locator('#sell').get_attribute('aria-pressed')=='true'
     assert page.locator('#limit').input_value()=='29'
-    assert page.locator('#lastPrice').inner_text()=='30.00'
+    assert page.locator('#lastPrice').inner_text()=='$30.00'
     assert page.locator('#tradeCount').inner_text()=='2 EXECUTIONS'
     page.locator('#sell').click()
     page.locator('#qty').fill('250')
     page.locator('#limit').fill('31.25')
-    assert '7,812.50' in page.locator('#estimate').inner_text()
+    assert '$7,812.50' in page.locator('#estimate').inner_text()
     page.locator('#preview').click()
     assert 'SELL' in page.locator('#notice').inner_text() and 'No order submitted' in page.locator('#notice').inner_text()
     page.locator('#qty').fill('0')
@@ -70,14 +70,14 @@ with sync_playwright() as p:
     page.locator('#depthTab').click()
     assert page.locator('#chartTitle').inner_text()=='Displayed market depth'
     assert page.locator('#chart [data-depth-side]').count()==2
-    assert 'PRICE / PKR PER KG' in page.locator('#chart').text_content()
+    assert 'PRICE / USD PER KG' in page.locator('#chart').text_content()
     page.locator('#priceTab').click()
     assert page.locator('#chartTitle').inner_text()=='Executed price'
     page.locator('#reset').click()
-    assert page.locator('#lastPrice').inner_text()=='80.00'
+    assert page.locator('#lastPrice').inner_text()=='$80.00'
     assert page.locator('#reset').is_disabled()
     page.locator('#certificateOpen').click()
-    assert '16,000.00' in page.locator('#ipeDialog').inner_text()
+    assert '$16,000.00' in page.locator('#ipeDialog').inner_text()
     assert 'demo-002' not in page.locator('#ipeDialog').inner_text()
     page.keyboard.press('Escape')
     assert not errors,errors
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     load()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'mobile overflows'
     page.locator('#release').click();page.locator('#release').click()
-    assert page.locator('#lastPrice').inner_text()=='30.00'
+    assert page.locator('#lastPrice').inner_text()=='$30.00'
     assert not errors,errors
     page.locator('#certificateOpen').click()
     assert page.locator('#ipeDialog').evaluate('e=>e.scrollWidth<=e.clientWidth+1')

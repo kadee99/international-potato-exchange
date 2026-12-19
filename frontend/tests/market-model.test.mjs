@@ -27,7 +27,7 @@ function runChecks(){
   equal(after.lastPriceMinor,3000,"crash price");
   equal(after.changePercent,-62.5,"crash percent");
   equal(after.volumeKg,700,"traded kg");
-  equal(after.turnoverMinor,3100000,"turnover paisa");
+  equal(after.turnoverMinor,3100000,"turnover cents");
   equal(after.vwapMinor,3100000/700,"VWAP");
   equal(marketSnapshot([...demoTrades].reverse(),"russet").lastPriceMinor,3000,"chronological ordering");
   equal(marketSnapshot(demoTrades,"other").lastPriceMinor,null,"no trades");

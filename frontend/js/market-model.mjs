@@ -1,5 +1,5 @@
 // Presentation-only market calculations. Inputs are executed trades, never open offers.
-// Integer minor units (paisa) avoid floating-point money arithmetic for trade totals.
+// Integer minor units (cents) avoid floating-point money arithmetic for trade totals.
 export function marketSnapshot(trades, varietyId) {
   if (!Array.isArray(trades) || typeof varietyId !== "string" || !varietyId) throw new TypeError("Expected trades and a variety ID");
   const seen = new Set();

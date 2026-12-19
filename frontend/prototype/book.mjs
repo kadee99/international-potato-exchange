@@ -23,7 +23,7 @@ export function bookProjection(book) {
 export function levelMarkup(rows, side, maxQuantity) {
   const ask = side === 'ask';
   const action = ask ? 'BUY' : 'SELL';
-  return rows.map(({quantity, price}) => `<button type="button" class="book-row ${ask?'ask':'bidrow'}" style="--depth:${Number((quantity/maxQuantity*100).toFixed(4))}%" data-book-side="${action}" data-book-price="${price}" aria-label="${action} limit preview at PKR ${number(price,2)} per kg; displayed quantity ${number(quantity)} kg"><span>${number(price,2)}</span><span>${number(quantity)} kg</span></button>`).join('');
+  return rows.map(({quantity, price}) => `<button type="button" class="book-row ${ask?'ask':'bidrow'}" style="--depth:${Number((quantity/maxQuantity*100).toFixed(4))}%" data-book-side="${action}" data-book-price="${price}" aria-label="${action} limit preview at USD ${number(price,2)} per kg; displayed quantity ${number(quantity)} kg"><span>$${number(price,2)}</span><span>${number(quantity)} kg</span></button>`).join('');
 }
 
 export function depthGeometry(projected) {
@@ -60,9 +60,9 @@ export function depthMarkup(projected) {
   }
   for (let i=0;i<=5;i++) {
     const price=min+(max-min)*i/5, xx=x(price);
-    svg += `<path d="M${xx} 266V271" stroke="#a7ac9b"/><text x="${xx}" y="286" text-anchor="middle" font-size="11" fill="#c5cde0">${number(price,2)}</text>`;
+    svg += `<path d="M${xx} 266V271" stroke="#a7ac9b"/><text x="${xx}" y="286" text-anchor="middle" font-size="11" fill="#c5cde0">$${number(price,2)}</text>`;
   }
-  svg += '<text x="70" y="35" font-size="11" fill="#c5cde0">CUMULATIVE KG</text><text x="343" y="312" text-anchor="middle" font-size="11" fill="#c5cde0">PRICE / PKR PER KG</text>';
+  svg += '<text x="70" y="35" font-size="11" fill="#c5cde0">CUMULATIVE KG</text><text x="343" y="312" text-anchor="middle" font-size="11" fill="#c5cde0">PRICE / USD PER KG</text>';
   for (const [side,points,color] of [['bid',bidPoints,'#73e5b0'],['ask',askPoints,'#ff887d']]) {
     if (!points.length) continue;
     const line=points.map(point=>point.join(',')).join(' ');

@@ -30,4 +30,4 @@ def load(page):
         page.unroute(ORIGIN+'/**')
         page.route(ORIGIN+'/**',respond)
         page.goto(ORIGIN+'/prototype/',wait_until='load')
-    page.wait_for_function("document.getElementById('lastPrice').textContent === '80.00'")
+    page.wait_for_function("document.getElementById('lastPrice').textContent === '$80.00'")

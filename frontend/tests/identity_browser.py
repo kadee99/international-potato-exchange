@@ -22,13 +22,13 @@ with sync_playwright() as p:
     load(page)
     assert page.locator('.brand-mark').count() == 1
     assert page.locator('.edition').count() == 1
-    assert page.locator('#lastPrice').inner_text() == '80.00'
+    assert page.locator('#lastPrice').inner_text() == '$80.00'
     capture(page, 'ipe-identity-opening.png')
     page.locator('#release').click()
-    assert page.locator('#lastPrice').inner_text() == '80.00'
+    assert page.locator('#lastPrice').inner_text() == '$80.00'
     assert '10,000' in page.locator('#asks').inner_text()
     page.locator('#release').click()
-    assert page.locator('#lastPrice').inner_text() == '30.00'
+    assert page.locator('#lastPrice').inner_text() == '$30.00'
     assert page.locator('#change').inner_text() == '−62.5%'
     assert '700' in page.locator('#volume').inner_text()
     assert '9,500' in page.locator('#asks').inner_text()
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     page.locator('#qty').fill('0')
     assert page.locator('#preview').is_disabled()
     page.locator('#reset').click()
-    assert page.locator('#lastPrice').inner_text() == '80.00'
+    assert page.locator('#lastPrice').inner_text() == '$80.00'
     assert page.locator('.headline').evaluate('(el)=>getComputedStyle(el).backgroundColor') == 'rgb(231, 247, 104)'
     for width in (1024, 768, 390):
         page.set_viewport_size({'width':width, 'height':844})

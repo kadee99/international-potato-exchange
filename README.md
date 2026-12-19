@@ -1,7 +1,7 @@
 # International Potato Exchange (IPE)
 CS-220 Database Design & Implementation | BESE-16B | NUST SEECS
 
-A simulated potato commodity market: Wall Street, but potatoes. Traders place buy and sell orders, reserve stock and simulated PKR, settle trades atomically, and track shipments. No real payments.
+A simulated potato commodity market: Wall Street, but potatoes. Traders place buy and sell orders, reserve stock and simulated USD, settle trades atomically, and track shipments. No real payments.
 
 ## Stack
 MySQL (InnoDB), Python Flask, HTML/CSS/JavaScript, Chart.js.

@@ -13,7 +13,7 @@ assert.equal(d.askPoints[1][0],d.x(30));
 assert.equal(d.askPoints[2][1],d.y(10000));
 assert.equal(d.bidPoints[0][0],d.x(29));
 assert.ok(d.bidPoints[0][0]<d.askPoints[0][0]);
-assert.ok(depthMarkup(shock).includes('PRICE / PKR PER KG'));
+assert.ok(depthMarkup(shock).includes('PRICE / USD PER KG'));
 assert.ok(depthMarkup(shock).includes('data-depth-side="bid"'));
 assert.ok(levelMarkup(shock.asks,'ask',shock.maxQuantity).includes('data-book-side="BUY"'));
 assert.ok(levelMarkup(shock.bids,'bid',shock.maxQuantity).includes('--depth:2.8%'));

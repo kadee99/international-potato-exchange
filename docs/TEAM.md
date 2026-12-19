@@ -16,7 +16,7 @@ Own sql/inventory/. Warehouses, lots, stock reservations and ownership transfers
 Own sql/traders/, sql/seed/, tests/ and docs/user-guide.md (coordinate shared test files). Trader CRUD, seed at least 10 meaningful rows per table, basic queries, functional checks and user guide.
 
 ## Shared contracts
-- MySQL InnoDB; whole kilograms; fixed-precision PKR.
+- MySQL InnoDB; whole kilograms; fixed-precision USD.
 - Trader, Wallet, Potato Variety, Warehouse, Inventory Lot, Market Order, Trade, Ledger Entry, Shipment, Shipment Event.
 - Stored available/reserved balances and stock, as in the approved simpler proposal.
 - A completed trade has a buyer debit and seller credit of the same amount; all updates commit or roll back together. Module helpers must not commit independently inside settlement.

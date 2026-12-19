@@ -28,7 +28,7 @@ with sync_playwright() as playwright:
     page.set_default_timeout(4000)
     el("#release").focus()
     page.keyboard.press("Enter")
-    assert el("#lastPrice").inner_text() == "80.00"
+    assert el("#lastPrice").inner_text() == "$80.00"
     assert "flash" not in el("#lastPrice").evaluate("e => e.className")
     assert el("#stage1").get_attribute("aria-current") == "step"
     assert el("#asks .incoming").count() == 1
@@ -79,14 +79,14 @@ with sync_playwright() as playwright:
         assert el("#" + field + "Error").is_hidden()
         assert el("#preview").is_enabled()
     el("#limit").fill("0.01")
-    assert el("#estimate").inner_text() == "Rs. 2.00"
+    assert el("#estimate").inner_text() == "$2.00"
     el("#recent").click()
     el("#reset").click()
     assert el("#release").evaluate("e => e === document.activeElement")
     assert el("#recent").get_attribute("aria-pressed") == "false"
     assert el("#chart .price-gap").count() == 0
     assert el("#limit").input_value() == "0.01"
-    assert el("#lastPrice").inner_text() == "80.00"
+    assert el("#lastPrice").inner_text() == "$80.00"
     page.emulate_media(reduced_motion="reduce")
     for width in (320, 390, 620, 640, 768, 960, 1024, 1280, 1440):
         page.set_viewport_size({"width": width, "height": 844})
@@ -113,7 +113,7 @@ with sync_playwright() as playwright:
     assert el(".frame").is_hidden()
     assert el("#retry").evaluate("e => e === document.activeElement")
     el("#retry").click()
-    page.wait_for_function("document.getElementById('lastPrice').textContent === '80.00'")
+    page.wait_for_function("document.getElementById('lastPrice').textContent === '$80.00'")
     assert el("#loadError").is_hidden()
     assert not el(".frame").evaluate("e => e.inert")
 
@@ -127,7 +127,7 @@ with sync_playwright() as playwright:
     assert "08:00" in mobile.locator("#candleInfo").inner_text()
     mobile.locator('[data-book-side="BUY"][data-book-price="30"]').tap()
     assert mobile.locator("#limit").input_value() == "30"
-    assert mobile.locator("#estimate").inner_text() == "Rs. 6,000.00"
+    assert mobile.locator("#estimate").inner_text() == "$6,000.00"
     assert not errors, errors
     browser.close()
 print("PASS: offer, sale, tape filter, keyboard, validation, reduced motion, retry, touch and 9 widths")

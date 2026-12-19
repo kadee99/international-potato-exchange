@@ -65,7 +65,7 @@ export function buildCandles(trades, minutes = 5) {
 export function historicalCandles(session) {
   return buildCandles([...context, ...session]);
 }
-const money = (n) => (n / 100).toFixed(2);
+const money = (n) => "$" + (n / 100).toFixed(2);
 export function candleMarkup(candles, selected = candles.length - 1) {
   if (!candles.length)
     return '<text x="350" y="165" text-anchor="middle" fill="#c5cde0">No executions</text>';
@@ -82,7 +82,7 @@ export function candleMarkup(candles, selected = candles.length - 1) {
   for (let i = 0; i <= 4; i++) {
     const p = high - ((high - low) * i) / 4,
       yy = y(p);
-    svg += `<path d="M24 ${yy}H635" stroke="#34435f"/><text x="640" y="${yy + 4}" font-size="11" fill="#c5cde0">${money(p)}</text>`;
+    svg += `<path d="M24 ${yy}H635" stroke="#34435f"/><text x="634" y="${yy + 4}" font-size="11" fill="#c5cde0">${money(p)}</text>`;
   }
   svg +=
     '<path d="M24 239H635" stroke="#34435f"/><text x="24" y="232" font-size="10" fill="#c5cde0">VOLUME / KG</text>';

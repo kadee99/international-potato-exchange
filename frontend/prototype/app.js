@@ -52,9 +52,9 @@ const books = [
 ];
 const sessionTimes = ["09:00", "09:10", "09:15"];
 const notes = [
-  "The opening 200 kg trade sets the last price at Rs. 80/kg.",
-  "Bids retreat to Rs. 29. A 10,000 kg offer lands at Rs. 30. No sale yet, so the last price stays at Rs. 80.",
-  "A buyer takes 500 kg at Rs. 30/kg. Last price falls 62.5%; 9,500 kg remains on the new offer.",
+  "The opening 200 kg trade sets the last price at $80/kg.",
+  "Bids retreat to $29. A 10,000 kg offer lands at $30. No sale yet, so the last price stays at $80.",
+  "A buyer takes 500 kg at $30/kg. Last price falls 62.5%; 9,500 kg remains on the new offer.",
 ];
 function grid(labels) {
   return labels
@@ -65,7 +65,7 @@ function grid(labels) {
         'H650" stroke="#34382e"/><text x="660" y="' +
         (y + 4) +
         '" fill="#a7ac9b" font-size="11">' +
-        label +
+        "$" + label +
         "</text>",
     )
     .join("");
@@ -81,7 +81,7 @@ function chart(s, b) {
     $("chartTitle").textContent = "Executed candles";
     $("priceTab").setAttribute("aria-pressed", "false");
     $("depthTab").setAttribute("aria-pressed", "false");
-    $("chartLegend").textContent = "5-minute OHLC · PKR/kg";
+    $("chartLegend").textContent = "5-minute OHLC · USD/kg";
     el.setAttribute("aria-label", "Five-minute executed trade candles");
     el.innerHTML = candleMarkup(candles);
     const bars = [...el.querySelectorAll("[data-candle]")];
@@ -133,7 +133,7 @@ function chart(s, b) {
   $("depthTab").setAttribute("aria-pressed", String(isDepth));
   $("chartLegend").textContent = isDepth
     ? "Bids (green) / asks (red) · cumulative kg"
-    : "● Executed trades · PKR/kg";
+    : "● Executed trades · USD/kg";
   el.setAttribute(
     "aria-label",
     isDepth
@@ -144,7 +144,7 @@ function chart(s, b) {
   if (isDepth) {
     el.innerHTML = depthMarkup(b);
     $("chartCaption").textContent =
-      "Quantities accumulate outward from the best bid and ask along an actual PKR/kg price axis. Displayed levels are illustrative, not database records.";
+      "Quantities accumulate outward from the best bid and ask along an actual USD/kg price axis. Displayed levels are illustrative, not database records.";
     return;
   } else {
     const x = (i) => (i === 0 ? 100 : 600),
@@ -173,7 +173,7 @@ function chart(s, b) {
         '" y="' +
         (yy - 13) +
         '" fill="#eee9da" text-anchor="middle" font-size="13">' +
-        num(r.priceMinor / 100, 2) +
+        "$" + num(r.priceMinor / 100, 2) +
         '</text><rect x="' +
         (xx - 13) +
         '" y="' +
@@ -195,17 +195,17 @@ function render() {
   const s = demoScenario(state.stage === 2),
     b = bookProjection(books[state.stage]);
   experience.refresh(state.stage, s);
-  $("lastPrice").textContent = num(s.lastPriceMinor / 100, 2);
+  $("lastPrice").textContent = "$" + num(s.lastPriceMinor / 100, 2);
   $("change").textContent =
     s.changePercent === null
       ? "No prior execution"
       : "−" + num(Math.abs(s.changePercent), 1) + "%";
   $("change").className = "change" + (s.changePercent < 0 ? " negative" : "");
   $("volume").textContent = num(s.volumeKg) + " kg";
-  $("vwap").textContent = "Rs. " + num(s.vwapMinor / 100, 2);
-  $("turnover").textContent = "Rs. " + num(s.turnoverMinor / 100);
-  $("spread").textContent = "Rs. " + num(b.spread, 2);
-  $("midPrice").textContent = num(s.lastPriceMinor / 100, 2);
+  $("vwap").textContent = "$" + num(s.vwapMinor / 100, 2);
+  $("turnover").textContent = "$" + num(s.turnoverMinor / 100);
+  $("spread").textContent = "$" + num(b.spread, 2);
+  $("midPrice").textContent = "$" + num(s.lastPriceMinor / 100, 2);
   $("wire").textContent = [
     "Opening bell. No potatoes harmed.",
     "Supply shock: 10,000 kg hits the sell book.",
@@ -264,9 +264,9 @@ function renderTape(series) {
     for (const value of [
       trade.executedAt.slice(11, 16),
       trade.id,
-      num(trade.priceMinor / 100, 2),
+      "$" + num(trade.priceMinor / 100, 2),
       num(trade.quantityKg) + " kg",
-      num((trade.quantityKg * trade.priceMinor) / 100, 2),
+      "$" + num((trade.quantityKg * trade.priceMinor) / 100, 2),
     ]) {
       row.insertCell().textContent = value;
     }
@@ -290,9 +290,9 @@ function fieldError(input) {
   if (badInput || valueMissing)
     return qty
       ? "Enter a quantity in kilograms."
-      : "Enter a price in PKR per kg.";
+      : "Enter a price in USD per kg.";
   if (rangeOverflow || rangeUnderflow)
-    return qty ? "Use 1 to 1,000,000 kg." : "Use PKR 0.01 to 1,000,000 per kg.";
+    return qty ? "Use 1 to 1,000,000 kg." : "Use $0.01 to $1,000,000 per kg.";
   if (stepMismatch)
     return qty ? "Use whole kilograms." : "Use up to two decimal places.";
   return "";
@@ -314,7 +314,7 @@ function updateEstimate() {
     feedback.textContent = message;
   }
   const v = estimate();
-  $("estimate").textContent = v === null ? "—" : "Rs. " + num(v / 100, 2);
+  $("estimate").textContent = v === null ? "—" : "$" + num(v / 100, 2);
   $("preview").disabled = v === null;
   $("notice").textContent =
     v === null
@@ -378,9 +378,9 @@ $("ticket").onsubmit = (e) => {
       state.side +
       " " +
       num(Number($("qty").value)) +
-      " kg at Rs. " +
+      " kg at $" +
       num(Number($("limit").value), 2) +
-      "/kg · Rs. " +
+      "/kg · $" +
       num(v / 100, 2) +
       ". No order submitted.";
 };
