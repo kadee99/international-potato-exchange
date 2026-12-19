@@ -34,7 +34,7 @@ export function depthGeometry(projected) {
   const padding = Math.max(0.5,(high-low)*.04);
   const min = Math.max(0,low-padding), max = high+padding;
   const maxKg = Math.max(1,bids.at(-1)?.cumulative || 0,asks.at(-1)?.cumulative || 0);
-  const x = price => 48+(price-min)/(max-min)*590;
+  const x = price => 70+(price-min)/(max-min)*568;
   const y = quantity => 266-quantity/maxKg*210;
   const points = (rows, edge) => {
     if (!rows.length) return [];
@@ -56,13 +56,13 @@ export function depthMarkup(projected) {
   let svg = '<g font-family="monospace">';
   for (let i=0;i<=4;i++) {
     const quantity=maxKg*i/4, yy=y(quantity);
-    svg += `<path d="M48 ${yy}H638" stroke="#41506c"/><text x="44" y="${yy+4}" text-anchor="end" font-size="11" fill="#c5cde0">${number(quantity)}</text>`;
+    svg += `<path d="M70 ${yy}H638" stroke="#41506c"/><text x="64" y="${yy+4}" text-anchor="end" font-size="11" fill="#c5cde0">${number(quantity)}</text>`;
   }
   for (let i=0;i<=5;i++) {
     const price=min+(max-min)*i/5, xx=x(price);
     svg += `<path d="M${xx} 266V271" stroke="#a7ac9b"/><text x="${xx}" y="286" text-anchor="middle" font-size="11" fill="#c5cde0">${number(price,2)}</text>`;
   }
-  svg += '<text x="48" y="35" font-size="11" fill="#c5cde0">CUMULATIVE KG</text><text x="343" y="312" text-anchor="middle" font-size="11" fill="#c5cde0">PRICE / PKR PER KG</text>';
+  svg += '<text x="70" y="35" font-size="11" fill="#c5cde0">CUMULATIVE KG</text><text x="343" y="312" text-anchor="middle" font-size="11" fill="#c5cde0">PRICE / PKR PER KG</text>';
   for (const [side,points,color] of [['bid',bidPoints,'#73e5b0'],['ask',askPoints,'#ff887d']]) {
     if (!points.length) continue;
     const line=points.map(point=>point.join(',')).join(' ');

@@ -14,3 +14,23 @@ Opening bell is an optional replay; the market wire shows only events reached by
 
 ## Liquidity and order shortcuts
 Depth uses a shared cumulative-quantity scale and a numeric PKR/kg price axis (not equally spaced book rows). The asks and bids use a common displayed-quantity scale. Selecting an ask loads a BUY limit; selecting a bid loads a SELL limit. Quantity stays under the trader’s control, focus moves to the limit field, and nothing is matched or submitted. Run `node --test frontend/tests/*.test.mjs` for pure market, candle and liquidity checks.
+
+## Crash demonstration
+
+1. At 09:00 UTC the tape shows 200 kg at PKR 80. Turn on **Last 5 min**.
+2. Release the offer. At 09:10, the best bid is PKR 29 and the new ask is PKR 30. The recent tape is empty. The opening trade still sets the last price and the session totals.
+3. Execute 500 kg. The 09:15 sale drops the last price by 62.5% and leaves 9,500 kg on the offer. The chart marks the gap between trades. Flat candles use the previous close for direction.
+4. Reset restores the opening snapshot and full tape. It preserves the selected chart and any unfinished ticket.
+
+The tape filter uses the simulation clock and covers executions from the last five minutes, excluding the exact lower boundary. It never alters totals. A certificate is available when a trade is visible.
+
+Tab into the chart and use Left/Right, Home or End to inspect candles. Touch and pointer input also work. The order preview identifies invalid fields inline, and reduced-motion settings suppress the offer and execution highlights.
+
+Run these commands from the repository root with Python Playwright and Chromium installed. Use the environment variables above to run against a local server or capture screenshots.
+
+```sh
+node --test frontend/tests/*.test.mjs
+python frontend/tests/terminal_browser.py
+python frontend/tests/identity_browser.py
+python frontend/tests/scenario_browser.py
+```
