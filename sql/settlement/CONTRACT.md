@@ -38,7 +38,7 @@ Use an empty disposable database only. The schema script drops tables. Run these
 
 The checks cover invalid quantities and prices, incompatible orders, short reservations, price improvement, a forced credit failure, rollback, final fill and repeat attempts. Expect two trades for 100 kg, $770 paid, $230 left in the buyer wallet and four ledger entries. Rolled back inserts may leave ID gaps.
 
-Still required before integration: substitute the team's helpers, test two concurrent buyers competing for the last stock, and reconcile aggregate reservations across multiple open orders.
+Two-session and pooled reservation checks are in [the automated suite](README.md). Repeat them with the team’s order and inventory routines once those are available.
 
 ## Proposed market read API
 
