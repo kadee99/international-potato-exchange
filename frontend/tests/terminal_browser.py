@@ -98,5 +98,14 @@ with sync_playwright() as p:
     assert page.locator('#ipeDialog').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
     page.keyboard.press('Escape')
     if out: page.screenshot(path=str(Path(out)/'ipe-terminal-mobile.png'),full_page=True,animations='disabled')
+    for width in (320,390,621,768,950):
+        page.set_viewport_size({'width':width,'height':750})
+        page.locator('nav a[href="#order-ticket"]').click()
+        assert page.locator('#order-ticket').evaluate('el=>el.matches(":target")')
+        page.locator('#qty').fill('1000000')
+        page.locator('#limit').fill('1000000')
+        assert page.locator('#estimate').inner_text()=='$1,000,000,000,000.00'
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        assert page.locator('.estimate').evaluate('el=>el.scrollWidth<=el.clientWidth'), width
     browser.close()
 print('PASS: browser scenario, market invariants, order preview, chart modes, reset, mobile layout and no JS errors')
