@@ -7,7 +7,7 @@ const xpCss = `
 `;
 export function installExperience(){
   const style=document.createElement('style');style.textContent=xpCss;document.head.append(style);
-  const receipt=document.createElement('button');receipt.type='button';receipt.id='certificateOpen';receipt.className='xp-receipt';receipt.setAttribute('aria-haspopup','dialog');receipt.textContent='Latest execution certificate';document.querySelector('#tape').append(receipt);
+  const receipt=document.createElement('button');receipt.type='button';receipt.id='certificateOpen';receipt.className='xp-receipt';receipt.setAttribute('aria-haspopup','dialog');receipt.textContent='Latest execution certificate';document.querySelector('.tape-actions').prepend(receipt);
   const dialog=document.createElement('dialog');dialog.id='ipeDialog';dialog.className='xp-dialog';dialog.setAttribute('aria-labelledby','xpTitle');dialog.innerHTML='<div class="xp-head"><span>POTATO STREET / EXCHANGE OFFICE</span><button type="button" class="xp-close" aria-label="Close dialog">Close ×</button></div><div class="xp-body"></div>';document.body.append(dialog);
   const content=dialog.querySelector('.xp-body');let opener=null,stage=0,snapshot=null;
   const open=(source,markup)=>{opener=source;content.innerHTML=markup;dialog.showModal();dialog.querySelector('.xp-close').focus();};

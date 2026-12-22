@@ -1,3 +1,4 @@
+import { installReport } from "./report.mjs";
 import { demoScenario } from "../js/market-model.mjs";
 import { historicalCandles, candleMarkup, inspectCandle } from "./history.mjs";
 import { installExperience } from "./experience.mjs";
@@ -10,6 +11,7 @@ const num = (n, d = 0) =>
     maximumFractionDigits: d,
   });
 const state = { stage: 0, recent: false, side: "BUY", chart: "candles" };
+installReport(() => demoScenario(state.stage === 2));
 const books = [
   {
     asks: [
