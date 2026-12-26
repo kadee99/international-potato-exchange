@@ -68,6 +68,34 @@ def exercise(page):
     expect(el("#notice")).to_contain_text("CANCELLED", timeout=20000)
     assert stock() == initial + 10
     assert scalar("SELECT COUNT(*) FROM settlement_exceptions") == 0
+    # The seeded best bid is 300 kg at $29. A larger sell leaves 10 kg reserved.
+    el("#bids button").first.click()
+    el("#qty").fill("310")
+    el("#review").click()
+    el("#confirm").click()
+    expect(el("#notice")).to_contain_text("PARTIALLY_FILLED", timeout=20000)
+    expect(el("#orders .order").first).to_contain_text("10 kg left")
+    assert balance() == cash - 300 + 8700
+    assert stock() == initial + 10 - 310
+    assert scalar("SELECT COUNT(*) FROM settlement_exceptions") == 0
+    el("#orders button").first.click()
+    el("#confirm").click()
+    expect(el("#notice")).to_contain_text("CANCELLED", timeout=20000)
+    expect(el("#orders .order").first).to_contain_text("10 kg cancelled")
+    assert stock() == initial + 10 - 300
+    assert balance() == cash - 300 + 8700
+
+    # Reject a buy larger than the wallet, without duplicating or losing orders.
+    before = scalar("SELECT COUNT(*) FROM market_order")
+    el("#side").select_option("BUY")
+    el("#price").fill("10000")
+    el("#review").click()
+    el("#confirm").click()
+    expect(el("#notice")).to_contain_text("Not enough money", timeout=20000)
+    expect(el("#refresh")).to_be_enabled(timeout=20000)
+    assert scalar("SELECT COUNT(*) FROM market_order") == before
+    assert scalar("SELECT COUNT(*) FROM ledger_entry") == 26
+    assert scalar("SELECT COUNT(*) FROM settlement_exceptions") == 0
     el("header a").last.click()
     el("#reportOpen").click()
     el("#apiSource").click()

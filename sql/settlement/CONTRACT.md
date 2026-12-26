@@ -1,6 +1,6 @@
 # Atomic settlement
 
-Settlement uses the team procedures listed below. The trading desk remains a simulation. The optional session report can read the Flask API.
+Settlement uses the team procedures listed below. The MySQL desk submits orders through Flask using simulated funds. The separate crash replay uses browser fixtures.
 
 ## Calling from the matching engine
 

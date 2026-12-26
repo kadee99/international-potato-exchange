@@ -74,7 +74,7 @@ function showOrders(orders) {
     const row = document.createElement("div");
     row.className = "order";
     row.append("#" + o.order_id + " · " + o.side + " " + kg(o.original_kg) + " @ " +
-      money(o.limit_price) + " · " + o.status.replaceAll("_"," ") + " · " + kg(o.remaining_kg) + " left");
+      money(o.limit_price) + " · " + o.status.replaceAll("_"," ") + " · " + kg(o.remaining_kg) + (o.status === "CANCELLED" ? " cancelled" : " left"));
     if (["OPEN","PARTIALLY_FILLED"].includes(o.status)) {
       const cancel = document.createElement("button");
       cancel.textContent = "Cancel #" + o.order_id;

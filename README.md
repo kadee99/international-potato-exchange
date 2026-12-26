@@ -20,4 +20,4 @@ Each member owns their module's queries, tests, documentation and individual ref
 ## Workflow
 Work on your feature branch, commit your own work, open a pull request into main and request review from @kadee99. Kareem coordinates integration. Never force-push, commit credentials, or merge another member's work without agreement. Main is intended to be owner-controlled; these instructions are not technical enforcement until an active GitHub ruleset is configured.
 
-See [module interfaces and responsibilities](docs/TEAM.md). This is a starter repository; no database or GUI is implemented yet.
+See [module interfaces and responsibilities](docs/TEAM.md). See the [local setup](frontend/README.md) and [trading demonstration and verification queries](docs/trading-handoff.md) for the combined module workflow.
