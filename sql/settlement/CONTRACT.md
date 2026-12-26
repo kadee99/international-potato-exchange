@@ -1,6 +1,6 @@
 # Atomic settlement
 
-This branch implements the transaction owner against the schema and finance code at `feature/schema-finance` commit `f5e9606`. The order and inventory interfaces below are proposals pending team agreement. The terminal still uses simulated trades.
+Settlement uses the team procedures listed below. The trading desk remains a simulation. The optional session report can read the Flask API.
 
 ## Calling from the matching engine
 
@@ -21,7 +21,7 @@ Each helper must signal on failure and leave transaction control to the caller.
 | Helper | Effect |
 | --- | --- |
 | Ali · `apply_order_fill(order_id, kg)` | Reduce the remaining quantity and set FILLED or PARTIALLY_FILLED. No additional reservation release. |
-| Hassan · `transfer_reserved_stock(lot_id, buyer_id, kg)` | Move reserved kg into buyer stock of the same variety at the same warehouse. |
+| Hassan · `sp_transfer_ownership(lot_id, buyer_id, kg, OUT buyer_lot_id)` | Move reserved kg into buyer stock of the same variety at the same warehouse. |
 | Jyotish · `settle_trade_money(trade_id)` | Consume the buyer's limit reservation for the fill, return price improvement, credit the seller and post both ledger entries. |
 
 A database error rolls back the fill. After a deadlock, re-read eligibility before retrying the whole match. Never blindly retry an uncertain commit after losing the connection.
@@ -30,19 +30,20 @@ A database error rolls back the fill. After a deadlock, re-read eligibility befo
 
 Use an empty disposable database only. The schema script drops tables. Run these files in order with the MySQL client, stopping on errors.
 
-1. `sql/schema/01_schema.sql` from f5e9606
-2. `sql/finance/01_wallet_ledger.sql` from f5e9606
-3. `sql/settlement/01_settle_trade.sql`
-4. `sql/settlement/checks/fixture.sql` (test doubles for orders and stock)
-5. `sql/settlement/checks/verify.sql`
+1. `sql/schema/01_schema.sql` and `sql/finance/01_wallet_ledger.sql` from abff940
+2. `sql/inventory/inventory_logistics.sql` from 7abd903
+3. `sql/orders/01_order_procedures.sql` from 676ea4b
+4. `sql/settlement/01_settle_trade.sql` and `sql/settlement/02_reconciliation.sql`
+5. `sql/settlement/checks/fixture.sql`
+6. `sql/settlement/checks/verify.sql`
 
 The checks cover invalid quantities and prices, incompatible orders, short reservations, price improvement, a forced credit failure, rollback, final fill and repeat attempts. Expect two trades for 100 kg, $770 paid, $230 left in the buyer wallet and four ledger entries. Rolled back inserts may leave ID gaps.
 
-Two-session and pooled reservation checks are in [the automated suite](README.md). Repeat them with the team’s order and inventory routines once those are available.
+The [automated suite](README.md) also checks pooled reservations and simultaneous buyers with the same team procedures.
 
-## Proposed market read API
+## Market read API
 
-The proposed integration point for the Flask backend is `GET /api/markets/{varietyId}/trades?from=...&to=...`. Return a JSON array of committed executions in the half-open UTC interval [from, to), sorted by execution time then trade ID. Use an empty array for no fills and a non-success response on failure. Never replace missing data with the demo fixture.
+The Flask route is `GET /api/markets/{varietyId}/trades?from=...&to=...`. Return a JSON array of committed executions in the half-open UTC interval [from, to), sorted by execution time then trade ID. Use an empty array for no fills and a non-success response on failure. Never replace missing data with the demo fixture.
 
 ```json
 [{"id":"1","sequence":1,"varietyId":"1","executedAt":"2026-12-20T09:00:00Z","priceMinor":725,"quantityKg":40}]

@@ -8,12 +8,12 @@ Use a disposable local MySQL 8 instance with InnoDB and Performance Schema enabl
 
 ```sh
 mysql_config_editor set --login-path=ipe-test --host=127.0.0.1 --user=ipe_test --password
-python sql/settlement/checks/run.py ../finance-checkout/sql
+python sql/settlement/checks/run.py ../combined/sql
 ```
 
-The argument points to a trusted checkout of the schema and finance SQL from `feature/schema-finance` at `f5e9606`. Omit it once those files are in this branch. The runner uses local TCP port 3306 by default. Set `IPE_PORT` for a different port or `IPE_MYSQL` for the client executable.
+The argument points to a trusted SQL directory containing schema, finance, inventory and orders as listed in CONTRACT.md. Omit it once those files are in this branch. The runner uses local TCP port 3306 by default. Set `IPE_PORT` for a different port or `IPE_MYSQL` for the client executable.
 
-Each case creates a unique `ipe_test_<uuid>` database and drops it afterwards. The fixture supplies test implementations of the two pending order and inventory helpers. Never install the fixture on a shared database.
+Each case creates a unique `ipe_test_<uuid>` database and drops it afterwards. The fixture seeds test rows. All three helper modules run their actual stored procedures. Never install the fixture on a shared database.
 
 - Single-session checks cover invalid matches, partial fills, refunds, forced rollback and final settlement.
 - A deliberately inconsistent transaction must produce six specific reconciliation rows and leave no exceptions after rollback.

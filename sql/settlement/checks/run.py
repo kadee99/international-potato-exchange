@@ -34,6 +34,7 @@ def run(query, db=None):
 @contextmanager
 def fixture():
     files = [TEAM / "schema/01_schema.sql", TEAM / "finance/01_wallet_ledger.sql",
+             TEAM / "inventory/inventory_logistics.sql", TEAM / "orders/01_order_procedures.sql",
              SQL / "01_settle_trade.sql", SQL / "02_reconciliation.sql", HERE / "fixture.sql"]
     script = "\n".join(f.read_text(encoding="utf-8") for f in files)
     name = "ipe_test_" + uuid.uuid4().hex

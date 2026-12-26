@@ -17,7 +17,7 @@ BEGIN
     -- Also rejects an active caller transaction before START could implicitly commit it.
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
     BEGIN
-        DECLARE v_lock, v_buyer, v_seller, v_variety, v_lot, v_trade INT;
+        DECLARE v_lock, v_buyer, v_seller, v_variety, v_lot, v_trade, v_buyer_lot INT;
         DECLARE v_buy_left, v_sell_left INT;
         DECLARE v_limit DECIMAL(10,2);
         DECLARE EXIT HANDLER FOR SQLEXCEPTION
@@ -64,7 +64,7 @@ BEGIN
         SET v_trade = LAST_INSERT_ID();
         CALL apply_order_fill(p_buy_id, p_kg);
         CALL apply_order_fill(p_sell_id, p_kg);
-        CALL transfer_reserved_stock(v_lot, v_buyer, p_kg);
+        CALL sp_transfer_ownership(v_lot, v_buyer, p_kg, v_buyer_lot);
         CALL settle_trade_money(v_trade);
         COMMIT;
         SET p_trade_id = v_trade;
