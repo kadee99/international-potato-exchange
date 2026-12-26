@@ -16,6 +16,8 @@ Write down any decision that affects more than one module, and who proposed it. 
 | 8 | Ledger rows can't be updated or deleted (two triggers) | The ledger is a permanent money record | Everyone |
 | 9 | Finance procedures never COMMIT; the caller owns the transaction | "Module helpers must not commit independently" | Ali, Kareem, Bilal |
 | 10 | Wallet rows are locked with `SELECT ... FOR UPDATE` before any balance check | Stops two orders spending the same money | Ali, Kareem |
+| 11 | Finance procedures reject bad input: amounts of zero, negative or NULL, a trader with no wallet, negative starting money, a missing trade, a trade already paid | Kareem's PR #7 flagged finance input validation | Ali, Kareem, Bilal |
+| 12 | Shipment status is `PENDING, DISPATCHED, DELIVERED, CANCELLED`; event types are `CREATED, DISPATCHED, IN_TRANSIT, DELIVERED, CANCELLED` | Matches Hassan's shipment triggers (Kareem's PR #7 flagged the mismatch) | Hassan, Bilal |
 
 ### Procedures other modules call
 | Procedure | Caller |
@@ -27,5 +29,11 @@ Write down any decision that affects more than one module, and who proposed it. 
 
 ### Still to agree
 - Which price a match uses (the resting order's price is suggested): Ali.
-- Final shipment status values: Hassan. The current ones are placeholders.
 - Whether finance tests stay in `tests/finance/` or move into Bilal's shared test layout: Bilal.
+
+### Checked against teammates' branches (2026-12-26)
+With this branch's schema and finance files, these all pass on MySQL 8.0:
+- Kareem: `sql/settlement/checks/verify.sql` and `run.py` (settlement, rollback, two concurrent-buyer tests)
+- Ali: `tests/orders/verify_orders.sql`
+- Bilal: seed data and `tests/traders/run.py` (42 of 42)
+- Hassan: shipment `CREATED` and `CANCELLED` events now load

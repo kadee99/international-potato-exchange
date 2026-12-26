@@ -21,6 +21,10 @@ CREATE PROCEDURE register_trader(
     IN p_role VARCHAR(20),
     IN p_starting_money DECIMAL(12,2))
 BEGIN
+    IF p_starting_money IS NULL OR p_starting_money < 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Starting money cannot be negative';
+    END IF;
+
     INSERT INTO trader (name, contact, role)
     VALUES (p_name, p_contact, p_role);
 
@@ -33,11 +37,19 @@ CREATE PROCEDURE reserve_funds(IN p_trader_id INT, IN p_amount DECIMAL(12,2))
 BEGIN
     DECLARE v_available DECIMAL(12,2);
 
+    IF p_amount IS NULL OR p_amount <= 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Amount must be more than zero';
+    END IF;
+
     -- FOR UPDATE locks this wallet row until the transaction ends,
     -- so two orders can't spend the same money at the same time
     SELECT available_balance INTO v_available
     FROM wallet WHERE trader_id = p_trader_id
     FOR UPDATE;
+
+    IF v_available IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Trader has no wallet';
+    END IF;
 
     IF v_available < p_amount THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Not enough money in wallet';
@@ -54,9 +66,17 @@ CREATE PROCEDURE release_funds(IN p_trader_id INT, IN p_amount DECIMAL(12,2))
 BEGIN
     DECLARE v_reserved DECIMAL(12,2);
 
+    IF p_amount IS NULL OR p_amount <= 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Amount must be more than zero';
+    END IF;
+
     SELECT reserved_balance INTO v_reserved
     FROM wallet WHERE trader_id = p_trader_id
     FOR UPDATE;
+
+    IF v_reserved IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Trader has no wallet';
+    END IF;
 
     IF v_reserved < p_amount THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cannot release more than is reserved';
@@ -96,6 +116,15 @@ BEGIN
     JOIN wallet bw ON bw.trader_id = b.trader_id
     JOIN wallet sw ON sw.trader_id = s.trader_id
     WHERE t.trade_id = p_trade_id;
+
+    -- if the SELECT found nothing, the variables are still NULL
+    IF v_qty IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Trade not found, or buyer or seller has no wallet';
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM ledger_entry WHERE trade_id = p_trade_id) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Trade money already settled';
+    END IF;
 
     SET v_amount       = v_qty * v_price;      -- what the buyer pays
     SET v_was_reserved = v_qty * v_buy_limit;  -- what was locked for these kg

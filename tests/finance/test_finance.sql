@@ -108,3 +108,40 @@ SELECT 'TEST 12' AS test,
        SUM(opening_balance) AS money_at_start,
        SUM(available_balance + reserved_balance) AS money_now
 FROM wallet;
+
+-- TEST 13: bad amounts are rejected
+-- Expected: ERROR Amount must be more than zero (twice)
+CALL reserve_funds(2, 0);
+CALL release_funds(2, -50);
+
+-- TEST 14: a trader with no wallet can't reserve money
+-- Expected: ERROR Trader has no wallet
+CALL reserve_funds(999, 100);
+
+-- TEST 15: negative starting money is rejected
+-- Expected: ERROR Starting money cannot be negative
+CALL register_trader('Bad Start', 'bad@test.com', 'FARMER', -1);
+
+-- TEST 16: a missing trade, or one already paid, can't be settled
+-- Expected: ERROR Trade not found, or buyer or seller has no wallet
+CALL settle_trade_money(999);
+-- Expected: ERROR Trade money already settled
+CALL settle_trade_money(1);
+
+-- TEST 17: shipments can be created and cancelled (values used by Hassan's module)
+-- Expected: shipment status CANCELLED, events CREATED and CANCELLED
+INSERT INTO shipment (trade_id, quantity_kg) VALUES (1, 50);
+SET @ship = LAST_INSERT_ID();
+INSERT INTO shipment_event (shipment_id, event_type) VALUES (@ship, 'CREATED'), (@ship, 'CANCELLED');
+UPDATE shipment SET status = 'CANCELLED' WHERE shipment_id = @ship;
+SELECT 'TEST 17' AS test, s.status, e.event_type
+FROM shipment s JOIN shipment_event e ON e.shipment_id = s.shipment_id
+WHERE s.shipment_id = @ship;
+
+-- TEST 18: the failed calls above changed nothing
+-- Expected: still 450000 / 450000, and no 'Bad Start' trader
+SELECT 'TEST 18' AS test,
+       SUM(opening_balance) AS money_at_start,
+       SUM(available_balance + reserved_balance) AS money_now,
+       (SELECT COUNT(*) FROM trader WHERE contact = 'bad@test.com') AS bad_traders
+FROM wallet;

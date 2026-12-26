@@ -25,7 +25,9 @@ mysql -u root -p ipe < sql/schema/01_schema.sql
 - `ORDER` is renamed `market_order`, because ORDER is a reserved word in SQL.
 - `wallet.opening_balance` is added: the money a trader starts with. It lets us check each wallet against the ledger.
 
-**Rules enforced with CHECK constraints:** balances can't go negative, prices and quantities must be positive, a BUY order has no lot and a SELL order must have one.
+**Shipment values** (agreed with Hassan's module): shipment status is PENDING, DISPATCHED, DELIVERED or CANCELLED; event type is CREATED, DISPATCHED, IN_TRANSIT, DELIVERED or CANCELLED.
+
+**Rules enforced with CHECK constraints:** balances (including the opening balance) can't go negative, prices and quantities must be positive, a BUY order has no lot and a SELL order must have one.
 
 **Indexes:** order book lookups `(variety_id, side, status)`, ledger lookups by `wallet_id`, and trades by time.
 

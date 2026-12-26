@@ -28,6 +28,12 @@ Example: Bistro bids Rs 85/kg for 200 kg, so 17,000 is reserved. The trade happe
 | `ledger_no_update`, `ledger_no_delete` | triggers | The ledger can't be edited or deleted |
 | `wallet_summary` | view | Each wallet's money, checked against its ledger |
 
+**Errors:** every procedure stops with an error (`SIGNAL`) instead of doing something wrong. The messages are:
+- `Starting money cannot be negative` (register_trader)
+- `Amount must be more than zero`, `Trader has no wallet` (reserve_funds, release_funds)
+- `Not enough money in wallet` (reserve_funds), `Cannot release more than is reserved` (release_funds)
+- `Trade not found, or buyer or seller has no wallet`, `Trade money already settled`, `Buyer does not have enough reserved money` (settle_trade_money)
+
 **Transactions:** these procedures don't COMMIT themselves. The caller (Ali's order code or Kareem's settlement) starts the transaction, calls them, and does COMMIT, or ROLLBACK if anything fails. That way the trade, the stock and the money all succeed or fail together.
 
 **Locking:** `SELECT ... FOR UPDATE` locks the wallet row. If two orders try to use the same money at the same time, the second one waits for the first to finish, then sees the updated balance.

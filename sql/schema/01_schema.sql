@@ -30,6 +30,7 @@ CREATE TABLE wallet (
     available_balance  DECIMAL(12,2) NOT NULL,
     reserved_balance   DECIMAL(12,2) NOT NULL DEFAULT 0,
     FOREIGN KEY (trader_id) REFERENCES trader(trader_id),
+    CHECK (opening_balance >= 0),
     CHECK (available_balance >= 0),
     CHECK (reserved_balance >= 0)
 );
@@ -118,7 +119,7 @@ CREATE TABLE shipment (
     shipment_id  INT AUTO_INCREMENT PRIMARY KEY,
     trade_id     INT NOT NULL,
     quantity_kg  INT NOT NULL,
-    status       ENUM('PENDING', 'DISPATCHED', 'DELIVERED') NOT NULL DEFAULT 'PENDING',
+    status       ENUM('PENDING', 'DISPATCHED', 'DELIVERED', 'CANCELLED') NOT NULL DEFAULT 'PENDING',
     FOREIGN KEY (trade_id) REFERENCES trade(trade_id),
     CHECK (quantity_kg > 0)
 );
@@ -126,7 +127,7 @@ CREATE TABLE shipment (
 CREATE TABLE shipment_event (
     event_id     INT AUTO_INCREMENT PRIMARY KEY,
     shipment_id  INT NOT NULL,
-    event_type   ENUM('DISPATCHED', 'IN_TRANSIT', 'DELIVERED') NOT NULL,
+    event_type   ENUM('CREATED', 'DISPATCHED', 'IN_TRANSIT', 'DELIVERED', 'CANCELLED') NOT NULL,
     occurred_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     details      VARCHAR(255),
     FOREIGN KEY (shipment_id) REFERENCES shipment(shipment_id)
