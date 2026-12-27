@@ -1,11 +1,11 @@
 # Seed data
 Owner: Bilal Ghazi
 
-`01_seed.sql` fills all 10 tables. Load it into an empty database after the schema:
+`01_seed.sql` fills all 10 tables. Load it into an empty database after the schema and **before** `sql/inventory/inventory_logistics.sql`. The seed contains finished shipments, which the inventory triggers reject:
 ```bash
 mysql -u root -p ipe < sql/seed/01_seed.sql
 ```
-It runs in one transaction, so if anything fails nothing is saved. Loading it twice fails on duplicate keys. To reset, reload `sql/schema/01_schema.sql` (this **deletes all data**), then the finance, trader and seed files again.
+It runs in one transaction, so if anything fails nothing is saved. Loading it twice fails on duplicate keys. To reset, reload `sql/schema/01_schema.sql` (this **deletes all data**), then every other file in the order given in the [user guide](../../docs/user-guide.md#create-the-database).
 
 | Table | Rows | Table | Rows |
 | --- | --- | --- | --- |

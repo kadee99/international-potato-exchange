@@ -15,7 +15,7 @@ python tests/traders/run.py ../ipe-schema/sql
 `IPE_PORT`, `IPE_USER` and `IPE_MYSQL` override the port, user and client program. The script works in its own temporary `ipe_test_...` database and drops it at the end. It exits with an error if any check fails.
 
 ## Functional test record
-Last run on MySQL 8.0.46 with `feature/schema-finance` at `f5e9606`: **42 of 42 passed**.
+Last run on 27 December 2026, MySQL 8.0.46, with `feature/schema-finance` at `84c8104`: **42 of 42 passed**.
 
 | Area | What is checked | Checks | Result |
 | --- | --- | --- | --- |
@@ -29,11 +29,25 @@ Last run on MySQL 8.0.46 with `feature/schema-finance` at `f5e9606`: **42 of 42 
 
 `tests/traders/seed_checks.sql` can also be run on its own after loading the seed. It should return no rows.
 
+## Full journey
+Run on 27 December 2026 through the browser desk (scripted) and the MySQL client, with all five modules together: schema and finance `84c8104`, inventory `7abd903`, orders and backend `676ea4b`, settlement and desk `c7b0832`. Setup followed the [user guide](../docs/user-guide.md).
+
+| Step | Expected | Result |
+| --- | --- | --- |
+| Load every file in the guide's order | No errors, no rows in `settlement_exceptions` | Pass |
+| Add a trader in MySQL, refresh the desk | Trader appears with $5,000 | Pass |
+| Buy 100 kg at $30 as that trader | `FILLED`, $2,000 left, 100 kg in the Lahore lot | Pass |
+| Offer 40 kg at $35, then cancel | `OPEN`, then `CANCELLED` | Pass |
+| Buy 1,000 kg at $30 | Refused: not enough money | Pass |
+| Ship 60 kg of the trade | Shipment ends as `DELIVERED` | Pass |
+| Ship 50 kg more | Refused: more than was traded | Pass |
+| Check money and stock at the end | No exceptions, every wallet matches the ledger | Pass |
+| `frontend/tests/exchange_browser.py` on a fresh seed | Pass | Pass |
+
 ## Other modules
-| Module | Status |
+| Module | Tests |
 | --- | --- |
 | Finance | `tests/finance/` on `feature/schema-finance` |
-| Settlement and GUI | `sql/settlement/checks/` and `frontend/tests/` on `feature/trading-interface` |
-| Orders and backend | Waiting for the module |
-| Inventory and logistics | Waiting for the module |
-| Full journey (place order, match, settle, ship) | Waiting for orders and inventory |
+| Orders and backend | `tests/orders/` on `feature/order-engine` |
+| Settlement and desk | `sql/settlement/checks/` and `frontend/tests/` on `feature/trading-interface` |
+| Inventory and logistics | No test file yet. The journey above covers shipments, not warehouse capacity |
