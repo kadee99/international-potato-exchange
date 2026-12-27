@@ -2,7 +2,7 @@
 
 From the repository root run `python -m http.server 8000 --directory frontend`, then open `http://localhost:8000/prototype/`.
 
-The three-step scenario begins with a 200 kg trade at $80, adds a 10,000 kg offer at $30 without changing the last executed price, and then executes 500 kg at $30. Reset restores the fixture. The price trace and volume use the existing Day 1 market model. The depth view uses illustrative order-book levels; the order ticket calculates notional and previews orders only. The demo uses no API and never writes to the database. The optional session report can read from a same-origin server.
+The three-step scenario begins with a 200 kg trade at $80, adds a 10,000 kg offer at $30 without changing the last executed price, and then executes 500 kg at $30. Reset restores the fixture. The price trace and volume use the market model. The depth view uses illustrative order-book levels; the order ticket calculates notional and previews orders only. The demo uses no API and never writes to the database. The optional session report can read from a same-origin server.
 
 Browser regression: install Python Playwright and Chromium, then run `python frontend/tests/terminal_browser.py`. Default mode serves the actual repository files and ES module imports using Playwright request routing; set `IPE_URL` to a served prototype URL to test normal module loading. Set `IPE_SCREENSHOTS` to a directory to save desktop, crash and mobile captures. Set `CHROMIUM_PATH` if needed.
 

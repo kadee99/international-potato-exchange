@@ -13,7 +13,7 @@ cd ../ipe-desk
 git restore --source=84c8104 -- sql/schema sql/finance
 git restore --source=395f892 -- sql/traders sql/seed
 git restore --source=7abd903 -- sql/inventory
-git restore --source=676ea4b -- backend sql/orders
+git restore --source=ae1cffa -- backend sql/orders
 python -m pip install -r backend/requirements.txt
 ```
 

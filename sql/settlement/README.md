@@ -1,6 +1,6 @@
 # Trade settlement
 
-`01_settle_trade.sql` owns the transaction for one match. See [the integration contract](CONTRACT.md) for the helper signatures and pending dependencies. All amounts are simulated USD.
+`01_settle_trade.sql` owns the transaction for one match. See [the integration contract](CONTRACT.md) for the procedure signatures and dependencies. All amounts are simulated USD.
 
 ## Run the MySQL 8 checks
 

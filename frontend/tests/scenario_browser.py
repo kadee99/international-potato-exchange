@@ -1,4 +1,4 @@
-"""Day 4 checks for the simulated offer, execution, and replay."""
+"""Browser checks for the simulated offer, execution, and replay."""
 import os
 from pathlib import Path
 
