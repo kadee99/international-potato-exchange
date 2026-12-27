@@ -2,7 +2,7 @@
 
 **Owner:** Ali Rehan (`feature/order-engine`)
 
-Flask + PyMySQL REST API integrating the order engine, deterministic price-time matching, cancellation, and market read endpoints with MySQL 8 (InnoDB).
+Flask + PyMySQL REST API integrating the order engine, deterministic price-time matching, cancellation, and market read endpoints with MySQL 8 (InnoDB). All prices and wallet amounts are simulated USD (`DECIMAL(10,2)` / `DECIMAL(12,2)`); `priceMinor` / `price_minor` fields are exact integer USD cents with no currency conversion.
 
 ## Setup
 ```powershell

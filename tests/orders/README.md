@@ -15,7 +15,7 @@ python -m unittest tests/orders/test_api.py -v
 ```
 
 ## 3. MySQL 8 integration & concurrency tests (real InnoDB + `settle_trade`)
-Creates a disposable database `ipe_ord_test_<uuid>`, loads the team's SQL modules from git branches (with an in-test shim for `transfer_reserved_stock` -> `sp_transfer_ownership`), tests partial fill + price improvement + cancel + `settlement_exceptions` reconciliation, and runs the **Proposal Requirement 8 two-buyer concurrency test** for the last 200 kg.
+Creates a disposable database `ipe_ord_test_<uuid>`, loads the team's actual SQL modules from git branches (`schema-finance`, `inventory-logistics`, `trading-interface` calling `sp_transfer_ownership` directly, and this branch's `sql/orders/`), tests partial fill + price improvement + cancel + `settlement_exceptions` reconciliation, and runs the **Proposal Requirement 8 two-buyer concurrency test** for the last 200 kg.
 ```powershell
 $env:IPE_TEST_DB_USER = "root"
 $env:IPE_TEST_DB_PASSWORD = "your_local_password"

@@ -139,7 +139,7 @@ def format_utc_iso(value: datetime | str) -> str:
 
 
 def price_to_minor_units(price: Decimal | str | int) -> int:
-    """Convert DECIMAL(10,2) price to integer minor units (cents/paisa) exactly."""
+    """Convert DECIMAL(10,2) USD price to integer USD cents (priceMinor) exactly."""
     dec = Decimal(str(price))
     if dec != dec.quantize(Decimal("0.01")):
         raise ValueError(f"Price {price} has sub-cent precision")

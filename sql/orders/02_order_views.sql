@@ -5,7 +5,7 @@
 
 -- 1. Active order book (all OPEN and PARTIALLY_FILLED orders)
 --    Includes trader info, variety info, lot/warehouse info for SELL orders,
---    and remaining reserved PKR for BUY orders.
+--    and remaining reserved simulated USD for BUY orders.
 CREATE OR REPLACE VIEW v_open_order_book AS
 SELECT
     o.order_id,

@@ -2,7 +2,7 @@
 
 **Owner:** Ali Rehan (`feature/order-engine`)
 
-Deterministic price-time priority (FIFO) order engine SQL for MySQL 8 (InnoDB).
+Deterministic price-time priority (FIFO) order engine SQL for MySQL 8 (InnoDB). All prices and notional amounts use simulated USD (`DECIMAL(10,2)` per kg, `DECIMAL(12,2)` totals).
 
 ## Files (load order)
 1. `01_order_procedures.sql` — `apply_order_fill`, `place_buy_order`, `place_sell_order`, `cancel_order`, `find_compatible_matches`

@@ -179,9 +179,9 @@ class MatchingEngineTests(unittest.TestCase):
         self.assertEqual((matches[2].buy_order_id, matches[2].quantity_kg, matches[2].execution_price), (10, 30, Decimal("55.00")))
 
     def test_great_spud_crash_scenario(self):
-        # Step 1: Farmer lists 500 kg @ Rs 80
+        # Step 1: Farmer lists 500 kg @ $80
         sell_80 = make_order(1, 1, "SELL", "80.00", 500, offset_sec=0)
-        # Step 2: Restaurant buys 200 kg @ Rs 80 -> 200 kg @ 80 trade, 300 kg remaining
+        # Step 2: Restaurant buys 200 kg @ $80 -> 200 kg @ $80 trade, 300 kg remaining
         buy_200 = make_order(2, 6, "BUY", "80.00", 200, offset_sec=10)
         first = plan_matches(buy_200, [sell_80])
         self.assertEqual(len(first), 1)
@@ -189,11 +189,11 @@ class MatchingEngineTests(unittest.TestCase):
         self.assertEqual(first[0].execution_price, Decimal("80.00"))
         self.assertEqual(sell_80.remaining_kg - first[0].quantity_kg, 300)
 
-        # Step 3: Another seller lists 500 kg @ Rs 30 (lower offer sits on book)
+        # Step 3: Another seller lists 500 kg @ $30 (lower offer sits on book)
         sell_30 = make_order(3, 5, "SELL", "30.00", 500, offset_sec=20)
         sell_80_rem = make_order(1, 1, "SELL", "80.00", 300, original_kg=500, status="PARTIALLY_FILLED", offset_sec=0)
 
-        # Step 4: Buyer purchases 500 kg at Rs 30 -> matches sell_30 only, price drops 62.5%
+        # Step 4: Buyer purchases 500 kg at $30 -> matches sell_30 only, price drops 62.5%
         buy_500 = make_order(4, 10, "BUY", "30.00", 500, offset_sec=30)
         second = plan_matches(buy_500, [sell_80_rem, sell_30])
         self.assertEqual(len(second), 1)

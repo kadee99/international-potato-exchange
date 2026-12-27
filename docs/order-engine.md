@@ -17,7 +17,7 @@ flowchart LR
     ORD --> INV["sp_reserve_stock (Hassan)"]
     API -->|"2. Match & Settle (Tx 2..N)"| SET["settle_trade (Kareem)"]
     SET --> FILL["apply_order_fill (Ali)"]
-    SET --> TRF["sp_transfer_ownership / transfer_reserved_stock"]
+    SET --> TRF["sp_transfer_ownership (Hassan)"]
     SET --> LED["settle_trade_money (Jyotish)"]
     API -->|"Cancel (Tx)"| CXL["cancel_order"]
     CXL --> REL_F["release_funds (Jyotish)"]
@@ -54,11 +54,11 @@ flowchart LR
    - `apply_order_fill(order_id, kg)` decrements `remaining_kg` and sets `status = 'FILLED'` when `remaining_kg` reaches `0`, otherwise `'PARTIALLY_FILLED'`.
    - Settlement refunds `fill_kg * (buy.limit_price - execution_price)` to the buyer's available wallet balance (price improvement).
 
-### Worked Example: The Great Spud Crash
-1. Farmer places `SELL` 500 kg @ **80.00** (reserves 500 kg stock).
-2. Restaurant places `BUY` 200 kg @ **80.00** (reserves 16,000.00). Matches resting sell @ **80.00**. Sell becomes `PARTIALLY_FILLED` with 300 kg remaining; latest trade price = **80.00**.
-3. Another seller places `SELL` 500 kg @ **30.00**. **Latest trade price remains 80.00** because no trade has executed yet (`GET /api/markets/{id}/summary` and `Q3` keep resting asks separate from trade history).
-4. Buyer places `BUY` 500 kg @ **30.00**. Matches resting sell @ **30.00**. Latest trade price drops from **80.00** to **30.00** (`-62.50%`).
+### Worked Example: The Great Spud Crash (Simulated USD)
+1. Farmer places `SELL` 500 kg @ **$80.00** (reserves 500 kg stock).
+2. Restaurant places `BUY` 200 kg @ **$80.00** (reserves $16,000.00). Matches resting sell @ **$80.00**. Sell becomes `PARTIALLY_FILLED` with 300 kg remaining; latest trade price = **$80.00**.
+3. Another seller places `SELL` 500 kg @ **$30.00**. **Latest trade price remains $80.00** because no trade has executed yet (`GET /api/markets/{id}/summary` and `Q3` keep resting asks separate from trade history).
+4. Buyer places `BUY` 500 kg @ **$30.00**. Matches resting sell @ **$30.00**. Latest trade price drops from **$80.00** to **$30.00** (`-62.50%`).
 
 ---
 
@@ -88,12 +88,12 @@ stateDiagram-v2
 | `sql/orders/03_order_queries.sql` | 10 queries: spread/top-of-book, compatible pairs, Great Spud Crash, partial fills, cancellations, VWAP, trader scorecard, reservation audit, `EXPLAIN` plan, cumulative depth |
 | `sql/orders/04_order_indexes.sql` | Composite indexes (`idx_order_match`, `idx_order_trader_status`, `idx_trade_buy_order`, `idx_trade_sell_order`) |
 
-Load after:
-1. `sql/schema/01_schema.sql` (Jyotish)
-2. `sql/finance/01_wallet_ledger.sql` (Jyotish)
-3. `sql/inventory/inventory_logistics.sql` (Hassan)
-4. `sql/orders/01_order_procedures.sql` .. `04_order_indexes.sql` (Ali)
-5. `sql/settlement/01_settle_trade.sql` (Kareem)
+Load after (matching `sql/settlement/CONTRACT.md` and `docs/user-guide.md`):
+1. `sql/schema/01_schema.sql`, `sql/finance/01_wallet_ledger.sql`, and `sql/finance/02_views.sql` (Jyotish, verified at `84c8104`)
+2. `sql/traders/01_trader_crud.sql`, `sql/traders/02_views.sql`, and `sql/seed/01_seed.sql` (Bilal, verified at `395f892`)
+3. `sql/inventory/inventory_logistics.sql` and `sql/inventory/views.sql` (Hassan, verified at `7abd903` — load **after** `01_seed.sql`)
+4. `sql/orders/01_order_procedures.sql`, `02_order_views.sql`, and `04_order_indexes.sql` (Ali)
+5. `sql/settlement/01_settle_trade.sql` and `sql/settlement/02_reconciliation.sql` (Kareem, verified at `886f080`)
 
 ### Indexing & `EXPLAIN` Rationale
 Jyotish's base schema defines `idx_order_book (variety_id, side, status)`. Our matching query also filters by `limit_price` and orders by `(limit_price, placed_at, order_id)`. Adding `idx_order_match (variety_id, side, status, limit_price, placed_at, order_id)` lets InnoDB perform an ordered range scan without a filesort as book depth grows. Run `Q9` in `sql/orders/03_order_queries.sql` before and after loading `04_order_indexes.sql` to compare plans.
@@ -132,7 +132,7 @@ Base URL: `http://127.0.0.1:5000/api`
   "auto_match": true
 }
 ```
-Pass `limit_price` as a decimal string or integer (floats are rejected to avoid binary rounding errors). `BUY` orders must omit `lot_id` (or set it to `null`); `SELL` orders must provide `lot_id`.
+Pass `limit_price` as a decimal USD string or integer (floats are rejected to avoid binary rounding errors). `BUY` orders must omit `lot_id` (or set it to `null`); `SELL` orders must provide `lot_id`. All prices and wallet amounts are simulated USD with no currency conversion; `priceMinor` / `price_minor` fields are exact integer USD cents.
 
 ### `GET /api/markets/<variety_id>/trades` Contract
 Matches `sql/settlement/CONTRACT.md` and `frontend/js/session-report.mjs` verbatim:
@@ -158,12 +158,13 @@ Returns `[]` when there are no fills in `[from, to)`, `400` on invalid parameter
 
 ---
 
-## 6. Cross-Module Integration Notes (To Align in Integration PR)
+## 6. Cross-Module Integration Status (Verified 2026-12-27)
 
-During inspection of teammate feature branches, the following contract items were observed and intentionally left untouched on Ali's branch:
+Status checked against the latest teammate branches (`schema-finance` `84c8104`, `traders-testing` `395f892`, `inventory-logistics` `7abd903`, `trading-interface` `886f080`):
 
-1. **Stock transfer procedure name:** `sql/settlement/01_settle_trade.sql` (Kareem) calls `transfer_reserved_stock(lot_id, buyer_id, kg)`, while `sql/inventory/inventory_logistics.sql` (Hassan) defines `sp_transfer_ownership(p_seller_lot, p_buyer, p_kg, OUT p_buyer_lot)`. `tests/orders/test_mysql_integration.py` installs a 4-line shim only inside its disposable test DB; during integration, Kareem and Hassan should standardize on one signature.
-2. **Column type alignment:** `sql/schema/01_schema.sql` uses signed `INT` and `DATETIME`; `sql/inventory/inventory_logistics.sql` uses `INT UNSIGNED` parameters and `DATETIME(6)`. MySQL coerces positive values cleanly, but aligning both avoids surprises.
-3. **Currency display unit:** The proposal, schema, finance, and seed data use PKR (`DECIMAL(10,2)` / paisa), while Kareem's prototype terminal uses USD cents (`priceMinor`). Both use exact `price * 100` integer minor units, so the API payload works for either once the team confirms the final display label.
-4. **Seed compatibility for `cancel_order`:** Confirmed! Both `sql/seed/01_seed.sql` and `sql/settlement/02_reconciliation.sql` preserve `remaining_kg` on `CANCELLED` rows, and `sql/orders/01_order_procedures.sql` follows the same rule.
-5. **Hassan's triggers + Bilal's seed load order:** Remember Hassan's `inventory_logistics.sql` triggers must be loaded **after** `01_seed.sql` (per Hassan's file header).
+1. **Stock transfer procedure name (Resolved):** Kareem updated `sql/settlement/01_settle_trade.sql` (`7a8633b` / `886f080`) to call Hassan's `sp_transfer_ownership(v_lot, v_buyer, p_kg, v_buyer_lot)` directly. The temporary compatibility shim has been removed from `tests/orders/test_mysql_integration.py`, which now runs against the actual team procedures with no shim.
+2. **Currency convention (Confirmed — simulated USD):** All active modules connected to the trading desk interpret `DECIMAL(10,2)` prices, `DECIMAL(12,2)` wallet amounts, and integer `priceMinor` / `price_minor` fields as **simulated USD and USD cents** with no currency conversion (matching `sql/settlement/CONTRACT.md`, `frontend/README.md`, and Bilal's `docs/user-guide.md`). Note: the original Phase 1 proposal and `docs/decisions.md` #4 (`feature/schema-finance`, `84c8104`) still reference PKR/Rs.; updating that decision label is recommended during final integration so every doc matches.
+3. **Seed & cancellation reconciliation (Confirmed):** Both `sql/seed/01_seed.sql` and `sql/settlement/02_reconciliation.sql` preserve `remaining_kg` on `CANCELLED` rows, and `sql/orders/01_order_procedures.sql` follows the same rule. Verified by Jyotish (`2026-12-26`), Kareem's connected desk browser test (`exchange_browser.py`), and `tests/orders/test_mysql_integration.py` (including `settlement_exceptions` returning zero rows).
+4. **Shipment enums & seed load order (Resolved):** Jyotish (`84c8104`) aligned `shipment.status` (`PENDING, DISPATCHED, DELIVERED, CANCELLED`) and `shipment_event.event_type` (`CREATED, DISPATCHED, IN_TRANSIT, DELIVERED, CANCELLED`) with Hassan's triggers and added finance input validation. `sql/inventory/inventory_logistics.sql` must still be loaded **after** `sql/seed/01_seed.sql`.
+5. **Column type alignment (Low risk / compatible):** `sql/schema/01_schema.sql` uses signed `INT` and `DATETIME`; `sql/inventory/inventory_logistics.sql` uses `INT UNSIGNED` parameters and `DATETIME(6)`. MySQL 8 coerces positive values cleanly, verified across all combined tests.
+6. **Frontend integration note (Connected):** Kareem's `frontend/serve.py` mounts `ipe_backend.create_app()` directly and adds `GET /api/desk/lots/<owner>/<variety>`. Remember placement and matching run in separate transactions; if a match fails after placement, users should check order history before resubmitting (as documented in `docs/user-guide.md` and `docs/trading-handoff.md`).

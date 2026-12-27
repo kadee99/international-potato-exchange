@@ -112,23 +112,12 @@ class MySQLOrderEngineIntegrationTests(unittest.TestCase):
         db = Database(cls.settings)
         cls.service = OrderEngineService(db)
 
-        # Compatibility shim bridging Hassan's sp_transfer_ownership to Kareem's
-        # settle_trade call site `transfer_reserved_stock(lot, buyer, kg)`.
-        transfer_shim = """
-        DELIMITER //
-        CREATE PROCEDURE transfer_reserved_stock(IN p_lot INT, IN p_buyer INT, IN p_kg INT)
-        BEGIN
-            DECLARE v_new_lot INT UNSIGNED;
-            CALL sp_transfer_ownership(p_lot, p_buyer, p_kg, v_new_lot);
-        END //
-        DELIMITER ;
-        """
-
+        # Kareem's settle_trade (886f080) now calls Hassan's sp_transfer_ownership directly;
+        # no compatibility shim is needed.
         scripts = [
             _git_show("origin/feature/schema-finance:sql/schema/01_schema.sql"),
             _git_show("origin/feature/schema-finance:sql/finance/01_wallet_ledger.sql"),
             _git_show("origin/feature/inventory-logistics:sql/inventory/inventory_logistics.sql"),
-            transfer_shim,
             (ROOT / "sql/orders/01_order_procedures.sql").read_text(encoding="utf-8"),
             (ROOT / "sql/orders/02_order_views.sql").read_text(encoding="utf-8"),
             (ROOT / "sql/orders/04_order_indexes.sql").read_text(encoding="utf-8"),
