@@ -30,7 +30,7 @@ A database error rolls back the fill. After a deadlock, re-read eligibility befo
 
 Use an empty disposable database only. The schema script drops tables. Run these files in order with the MySQL client, stopping on errors.
 
-1. `sql/schema/01_schema.sql` and `sql/finance/01_wallet_ledger.sql` from abff940
+1. `sql/schema/01_schema.sql` and `sql/finance/01_wallet_ledger.sql` from 84c8104
 2. `sql/inventory/inventory_logistics.sql` from 7abd903
 3. `sql/orders/01_order_procedures.sql` from 676ea4b
 4. `sql/settlement/01_settle_trade.sql` and `sql/settlement/02_reconciliation.sql`

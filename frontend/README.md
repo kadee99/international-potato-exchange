@@ -10,8 +10,8 @@ Until the branches are merged, assemble a **new detached worktree** from the rep
 git fetch origin
 git worktree add --detach ../ipe-desk origin/feature/trading-interface
 cd ../ipe-desk
-git restore --source=abff940 -- sql/schema sql/finance
-git restore --source=cc067bd -- sql/traders sql/seed
+git restore --source=84c8104 -- sql/schema sql/finance
+git restore --source=395f892 -- sql/traders sql/seed
 git restore --source=7abd903 -- sql/inventory
 git restore --source=676ea4b -- backend sql/orders
 python -m pip install -r backend/requirements.txt
@@ -29,6 +29,7 @@ SOURCE sql/traders/01_trader_crud.sql
 SOURCE sql/traders/02_views.sql
 SOURCE sql/seed/01_seed.sql
 SOURCE sql/inventory/inventory_logistics.sql
+SOURCE sql/inventory/views.sql
 SOURCE sql/orders/01_order_procedures.sql
 SOURCE sql/orders/02_order_views.sql
 SOURCE sql/orders/04_order_indexes.sql
@@ -51,7 +52,7 @@ Open **Trade tape → Session report** to inspect all executions through the cur
 
 After the crash, the two executions total 700 kg and $31,000.00. That gives a volume-weighted price of $44.29/kg. An offer alone cannot change these totals.
 
-**Exchange API** is a separate read-only view. Serve the frontend on the same origin as the [proposed endpoint](../sql/settlement/CONTRACT.md), enter a variety ID and UTC date, then select **Load trades**. A static server alone cannot provide records. The request spans midnight inclusive to the next midnight exclusive. The endpoint must return the full day's executions as an array, numeric IDs encoded as strings, trade ID as numeric sequence, UTC timestamps ending in Z, whole kg and integer USD cents. A missing, invalid or empty response produces no export. Switching sources discards pending responses. The replay always uses its own fixture.
+**Exchange API** is a separate read-only view. Serve the frontend on the same origin as the [Flask endpoint](../sql/settlement/CONTRACT.md), enter a variety ID and UTC date, then select **Load trades**. A static server alone cannot provide records. The request spans midnight inclusive to the next midnight exclusive. The endpoint must return the full day's executions as an array, numeric IDs encoded as strings, trade ID as numeric sequence, UTC timestamps ending in Z, whole kg and integer USD cents. A missing, invalid or empty response produces no export. Switching sources discards pending responses. The replay always uses its own fixture.
 
 ## Checks
 
