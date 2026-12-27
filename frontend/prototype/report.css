@@ -1,0 +1,44 @@
+.tape-actions { display:flex; flex-wrap:wrap; column-gap:8px }
+#report { width:min(660px,calc(100% - 24px)) }
+#report header, #report h3, #report footer {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+#report h2 { font:900 clamp(30px,6vw,52px)/1 Georgia,serif; letter-spacing:-.055em }
+#report .report-switch { display:flex; margin:18px 0 12px }
+#report .report-switch button { flex:1; min-height:42px; border-color:var(--blue); color:var(--blue) }
+#report button[aria-pressed=true], #reportQuery button, #exportTrades {
+  background:var(--blue); color:white; border-color:var(--blue);
+}
+#report .xp-close:focus-visible { outline-color:var(--lime) }
+#reportQuery:not([hidden]) { display:grid; grid-template-columns:1fr 1.5fr auto; gap:8px; align-items:end }
+#reportQuery label { min-width:0; font:12px var(--mono) }
+#reportQuery input { height:42px; margin-top:5px; font-size:14px }
+#reportQuery button, #exportTrades { padding:0 16px; min-height:42px }
+#reportQuery button:hover, #exportTrades:hover { background:var(--ink) }
+#reportStatus { font:12px/1.5 var(--mono); margin:12px 0; color:var(--muted) }
+.report-quote {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px;
+  color:var(--lime); background:var(--night); padding:14px; font:12px var(--mono);
+}
+.report-quote strong { color:white; font:700 clamp(28px,6vw,44px)/1 Arial,sans-serif; letter-spacing:-.05em; overflow-wrap:anywhere }
+#reportMove { margin-left:auto }
+#reportTotals { display:grid; grid-template-columns:repeat(4,1fr); margin:0; padding:16px 0; gap:12px; border-bottom:1px solid }
+#reportTotals dt, #report h3 small { font:11px var(--mono); text-transform:uppercase; color:var(--muted) }
+#reportTotals dd { margin:4px 0 0; font:700 14px var(--mono); overflow-wrap:anywhere }
+#report h3 { margin:14px 0 10px; font-size:15px }
+#profile { display:grid; grid-template-columns:auto minmax(20px,1fr) auto; gap:0 12px }
+#profile div { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; font:12px/2 var(--mono) }
+#profile span { flex:1; height:10px; background:var(--line) }
+#profile span::before { content:""; display:block; height:100%; width:var(--share); background:var(--blue) }
+#report footer { margin-top:18px; padding:12px 0 0; border-top:1px dashed; flex-flow:row wrap; background:none; color:inherit; font:12px var(--mono) }
+@media(max-width:560px) {
+  #reportCount { font-size:11px }
+  #report footer { justify-content:flex-end }
+  #report header img { width:34px; height:34px }
+  #reportQuery:not([hidden]) { grid-template-columns:minmax(0,1fr) minmax(150px,1.5fr) }
+  #reportQuery button { grid-column:1/-1 }
+  #reportTotals { grid-template-columns:repeat(2,1fr) }
+  #profile { display:block }
+  #profile div { display:flex; flex-wrap:wrap; gap:0 8px; justify-content:space-between; font-size:11px }
+  #profile span { order:3; flex:1 0 100%; margin-bottom:6px }
+}

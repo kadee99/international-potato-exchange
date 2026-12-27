@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Potato Street — IPE trading desk</title><link rel="icon" type="image/svg+xml" href="brand.svg"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="report.css"></head>
+<body>
+<noscript>The trading simulation requires JavaScript.</noscript>
+<div id="loadError" role="alert" hidden>
+  <strong>Trading desk unavailable.</strong> The simulation could not load. Check the local server and try again.
+  <button type="button" id="retry">Retry</button>
+</div>
+<div class="frame" inert>
+<header class="mast"><a class="brand" href="#desk" aria-label="Potato Street trading desk"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M8 18C12 6 27 3 40 8 54 13 61 24 57 39 54 51 41 59 25 57 11 55 4 46 5 33 5 28 6 22 8 18Z"/><path fill="none" stroke="#e7f768" stroke-width="7" stroke-linecap="round" d="M18 42C22 32 28 27 42 20M28 47C34 37 39 32 47 30"/><path fill="#e7f768" d="M14 20q4-4 8 0-4 5-8 0m31 25q4-4 8 0-4 5-8 0"/></svg><span>POTATO<span class="word-accent">STREET.</span><span class="brand-sub">INTERNATIONAL POTATO EXCHANGE</span></span></a><nav aria-label="Desk navigation"><a href="#desk">Trading desk</a><a href="#book">Order book</a><a href="#tape">Trade tape</a><a class="order-link" href="#order-ticket">Order ticket</a></nav><div class="session"><i></i> DEMO <a style="text-decoration:underline" href="exchange.html">MySQL desk →</a></div></header>
+<div class="edition"><span>THE MARKET HAS EYES.</span><div class="xp-actions"><button id="bellOpen" aria-haspopup="dialog">Opening bell</button><button id="wireOpen" aria-haspopup="dialog">Market wire</button></div></div><div class="headline"><span>THE SPUD WIRE</span><strong id="wire" aria-live="polite">Opening bell. No potatoes harmed.</strong><span id="clock">09:00 UTC</span></div>
+<div class="workspace" id="desk">
+<aside class="rail"><section class="scenario"><span class="kicker">SIMULATED SESSION</span><h2>The Great<br> Spud Crash.</h2><p id="scenarioText" aria-live="polite" aria-atomic="true"></p><ol><li id="stage0">Opening trade</li><li id="stage1">Supply shock</li><li id="stage2">Executed sale</li></ol><button id="release" class="gold"></button><button id="reset" class="quiet">Reset scenario</button></section><div class="rail-head"><span class="kicker">COMMODITY PASSPORT</span><h2>Know your<br>spud.</h2></div><div class="instrument"><svg viewBox="0 0 100 78" aria-hidden="true"><path d="M10 27Q5 9 31 8T70 13Q91 13 94 37T76 64Q62 78 36 67T9 48Z" fill="#b18b50" stroke="#dfbd79" stroke-width="1.5"/><g fill="none" stroke="#695337" stroke-width="1.5"><path d="m20 25 5 3m38-8 4 4M43 43l4 3m30-2 5-2M27 55l4-3m28 8 5-3M43 16l2 3"/><path d="M13 39q26 27 63 19M26 14q38 1 58 19" opacity=".6"/></g></svg><div><b>RUS / USD</b><small>Russet · physical spot</small></div></div><dl class="facts"><dt>Unit</dt><dd>1 kg</dd><dt>Currency</dt><dd>USD</dd><dt>Settlement</dt><dd>Simulated</dd><dt>Session</dt><dd>16 Dec 2026</dd></dl><p class="rail-foot">A serious market.<br>A deeply unserious commodity.</p></aside>
+<main class="market"><section class="quote"><div><span class="kicker">RUSSET / USD · SPOT</span><div class="quote-line"><strong id="lastPrice">—</strong><span class="unit">USD/kg</span></div><div id="change" class="change">—</div></div><div class="metrics"><div><span>SESSION VOLUME</span><b id="volume">—</b></div><div><span>VWAP / KG</span><b id="vwap">—</b></div><div><span>TURNOVER</span><b id="turnover">—</b></div><div><span>BID / ASK SPREAD</span><b id="spread">—</b></div></div></section>
+<section class="chart-panel"><div class="section-head"><div><span class="kicker">MARKET STRUCTURE</span><h2 id="chartTitle">Executed price</h2></div><div class="tabs" role="group" aria-label="Chart view"><button id="candleTab" aria-pressed="true">Candles</button><button id="priceTab" aria-pressed="false">Price</button><button id="depthTab" aria-pressed="false">Depth</button></div></div><div class="chart-meta"><span id="chartLegend">● Executed trades · USD/kg</span><span>DEMO SESSION / UTC</span></div><output id="candleInfo" class="candle-info" aria-label="Selected candle"></output><svg id="chart" viewBox="0 0 700 330" role="img" aria-label="Executed price and volume chart"></svg><div class="chart-caption" id="chartCaption"></div></section>
+<section id="tape" class="tape"><div class="section-head"><div><span class="kicker">EXECUTIONS</span><h2>Trade tape</h2></div><div class="tape-tools"><span class="mono" id="tradeCount" role="status"></span><button type="button" id="recent" aria-controls="trades" aria-pressed="false">Last 5 min</button></div></div><div class="scroll"><table aria-label="Simulated Russet executions"><thead><tr><th>TIME / UTC</th><th>TRADE ID</th><th>PRICE / KG</th><th>QUANTITY</th><th>VALUE / USD</th></tr></thead><tbody id="trades"></tbody></table></div>
+<div class="tape-actions"><button id="reportOpen" class="xp-receipt" aria-haspopup="dialog">Session report</button></div>
+</section></main>
+<aside class="right"><section id="book" class="book"><div class="section-head"><div><span class="kicker">LIQUIDITY</span><h2>Order book</h2></div><span class="mono">RUS</span></div><div class="book-label"><span>ASK / SELL</span><span>DISPLAYED QTY</span></div><div id="asks"></div><div class="mid"><span>Last execution</span><b id="midPrice"></b></div><div class="book-label bid"><span>BID / BUY</span><span>DISPLAYED QTY</span></div><div id="bids"></div><p class="hint">Select a price to fill the limit ticket. Illustrative resting orders · not database records.</p></section>
+<section class="ticket" id="order-ticket" tabindex="-1"><div class="section-head"><div><span class="kicker">ORDER TICKET</span><h2>Limit order</h2></div></div><form id="ticket"><div class="sides"><button type="button" id="buy" aria-pressed="true">BUY</button><button type="button" id="sell" aria-pressed="false">SELL</button></div><label for="qty">Quantity <span>kg</span></label><input id="qty" type="number" min="1" max="1000000" step="1" required value="200" aria-describedby="qtyError" inputmode="numeric"><p id="qtyError" class="field-error" hidden></p><label for="limit">Limit price <span>USD/kg</span></label><input id="limit" type="number" min="0.01" max="1000000" step="0.01" required value="80" aria-describedby="limitError" inputmode="decimal"><p id="limitError" class="field-error" hidden></p><div class="estimate"><span>NOTIONAL</span><b id="estimate"></b></div><button id="preview" class="gold" type="submit">Preview limit order</button><p id="notice" aria-live="polite">Preview only. No order submitted to MySQL.</p></form></section></aside>
+</div><footer><span>POTATO STREET SIMULATION / IPE</span><span>SIMULATED FUNDS · SYNTHETIC MARKET DATA · NO REAL TRADES</span></footer></div><dialog id="report" class="xp-dialog" aria-labelledby="reportTitle">
+  <div class="xp-head"><span>IPE / MARKET RECORDS</span><button type="button" class="xp-close" aria-label="Close report">Close ×</button></div>
+  <div class="xp-body">
+    <header><h2 id="reportTitle">Session report</h2><img width="52" height="52" src="brand.svg" alt=""></header>
+    <div class="report-switch" role="group" aria-label="Data source">
+      <button id="demoSource" aria-pressed="true">Demo replay</button>
+      <button id="apiSource" aria-pressed="false">Exchange API</button>
+    </div>
+    <form id="reportQuery" hidden>
+      <label>Variety ID<input name="variety" type="number" min="1" max="2147483647" step="1" value="1" required></label>
+      <label>UTC date<input name="day" type="date" min="1000-01-01" max="9999-12-30" required></label>
+      <button type="submit">Load trades</button>
+    </form>
+    <p id="reportStatus" role="status"></p>
+    <section id="reportData" hidden>
+      <div class="report-quote"><span>Last / kg</span><strong id="reportLast"></strong><span id="reportMove"></span></div>
+      <dl id="reportTotals"></dl>
+      <h3>Volume by price <small>USD / KG</small></h3>
+      <div id="profile"></div>
+      <footer><span id="reportCount"></span><button id="exportTrades">Export CSV ↓</button></footer>
+    </section>
+  </div>
+</dialog>
+<script type="module">
+  try {
+    await import("./app.js");
+    document.querySelector(".frame").inert = false;
+  } catch (error) {
+    console.error(error);
+    document.querySelector(".frame").hidden = true;
+    document.getElementById("loadError").hidden = false;
+    const retry = document.getElementById("retry");
+    retry.onclick = () => location.reload();
+    retry.focus();
+  }
+</script></body></html>

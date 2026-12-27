@@ -1,23 +1,22 @@
-# International Potato Exchange (IPE)
-CS-220 Database Design & Implementation | BESE-16B | NUST SEECS
+# International Potato Exchange
 
-A simulated potato commodity market: Wall Street, but potatoes. Traders place buy and sell orders, reserve stock and simulated PKR, settle trades atomically, and track shipments. No real payments.
+A simulated commodity exchange for potatoes. Traders place limit orders, reserve stock or funds and settle trades in MySQL. The market replay shows why a lower offer changes the order book before it changes the last traded price.
 
-## Stack
-MySQL (InnoDB), Python Flask, HTML/CSS/JavaScript, Chart.js.
+## Run locally
 
-## Team
-| Member | Module | Branch |
-| --- | --- | --- |
-| Kareem Azzam | GUI and atomic settlement | feature/trading-interface |
-| Ali Rehan | Order engine and backend | feature/order-engine |
-| Jyotish Kumar | Schema and finance | feature/schema-finance |
-| Hassan Ghazi | Inventory and logistics | feature/inventory-logistics |
-| Bilal Ghazi | Traders, sample data and testing | feature/traders-testing |
+- **Connected trading desk** — Follow the [database and server setup](frontend/README.md). Run `python frontend/serve.py` and open [the desk](http://127.0.0.1:5000/). Orders change local database records. Use only on a trusted computer with simulated accounts.
+- **Browser replay** — Run `python -m http.server 8000 --bind 127.0.0.1 --directory frontend` and open [the demo](http://127.0.0.1:8000/prototype/). No database is needed.
 
-Each member owns their module's queries, tests, documentation and individual reflection. Workload target: roughly 20% each.
+## Verification
 
-## Workflow
-Work on your feature branch, commit your own work, open a pull request into main and request review from @kadee99. Kareem coordinates integration. Never force-push, commit credentials, or merge another member's work without agreement. Main is intended to be owner-controlled; these instructions are not technical enforcement until an active GitHub ruleset is configured.
+See the [demo and verification queries](docs/trading-handoff.md), [settlement tests](sql/settlement/README.md) and [browser checks](frontend/prototype/README.md).
 
-See [module interfaces and responsibilities](docs/TEAM.md). This is a starter repository; no database or GUI is implemented yet.
+## Contributors
+
+| Contributor | Module |
+| --- | --- |
+| Kareem Azzam | Trading interface and atomic settlement |
+| Ali Rehan | Order matching and Flask API |
+| Jyotish Kumar | Schema, wallets and ledger |
+| Hassan Ghazi | Inventory and logistics |
+| Bilal Ghazi | Traders, sample data and functional testing |
